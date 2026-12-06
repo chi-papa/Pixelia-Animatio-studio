@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXELIA Animation Studio</title>
+  <!-- Official SVG Favicon: 128x128 white rounded badge with centered, clip-free logo -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23ffffff'/%3E%3Cg transform='translate(64 64) scale(0.84) translate(-63 -50)'%3E%3Crect x='10' y='30' width='20' height='20' fill='%230099FF'/%3E%3Crect x='30' y='50' width='20' height='20' fill='%23F50087'/%3E%3Crect x='10' y='70' width='20' height='20' fill='%23F5A600'/%3E%3Cpath d='M 30 10 H 86 A 30 30 0 0 1 86 70 H 62 V 50 H 86 A 10 10 0 0 0 86 30 H 30 Z' fill='%23111111'/%3E%3C/g%3E%3C/svg%3E" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS: Dark Studio (Default) & Warm Ivory Light Theme
+       ========================================================================== */
+    :root, [data-theme="dark"] {
+      --bg-app: #111318;
+      --bg-panel: #191c24;
+      --bg-surface: #222631;
+      --bg-elevated: #2a303e;
+      --bg-hover: #32394a;
+      --border: #2c3240;
+      --border-strong: #3e4658;
+      --text-main: #eef1f8;
+      --text-muted: #98a2b6;
+      --text-dim: #697387;
+      --accent: #528bff;
+      --accent-hover: #6c9eff;
+      --accent-soft: rgba(82, 139, 255, 0.16);
+      --danger: #e55c6e;
+      --success: #3fc183;
+      --canvas-bg: #0d0f14;
+      --checker-a: #262b36;
+      --checker-b: #1d212a;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #efeae0;
+      --bg-panel: #faf8f4;
+      --bg-surface: #f2eee6;
+      --bg-elevated: #ffffff;
+      --bg-hover: #e7e1d5;
+      --border: #ddd6c9;
+      --border-strong: #c7beae;
+      --text-main: #22252d;
+      --text-muted: #626875;
+      --text-dim: #8c929e;
+      --accent: #3b6ef5;
+      --accent-hover: #2c5de0;
+      --accent-soft: rgba(59, 110, 245, 0.12);
+      --danger: #d64557;
+      --success: #259c63;
+      --canvas-bg: #e4ded2;
+      --checker-a: #ffffff;
+      --checker-b: #e9e4da;
+      --shadow-sm: 0 2px 6px rgba(35, 38, 46, 0.08);
+      --shadow-lg: 0 12px 32px rgba(35, 38, 46, 0.18);
+    }
+
+    :root {
+      --radius-sm: 5px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      background: var(--bg-app); color: var(--text-main);
+      font-family: var(--font-sans); font-size: 12px; line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input, select, textarea, button { font-family: inherit; font-size: inherit; color: inherit; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      background: var(--bg-app); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 3px 6px; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    button {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 4px 8px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.06s;
+      white-space: nowrap; color: var(--text-main); flex-shrink: 0;
+    }
+    button:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    button:active:not(:disabled) { transform: translateY(0.5px); }
+    button:disabled { opacity: 0.36; cursor: not-allowed; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    [data-theme="dark"] button.active { color: #8cb4ff; }
+    button.danger:hover:not(:disabled) { background: rgba(229, 92, 110, 0.15); border-color: var(--danger); color: var(--danger); }
+    button.icon-btn { padding: 0; width: 28px; height: 28px; }
+    button.sm-btn { padding: 3px 6px; font-size: 11px; }
+
+    svg.ico {
+      width: 15px; height: 15px; stroke: currentColor; fill: none;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
+    svg.ico-sm { width: 13px; height: 13px; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    /* ==========================================================================
+       APP SHELL & COMPACT HEADER (48px)
+       ========================================================================== */
+    .app-shell {
+      display: flex; flex-direction: column;
+      width: 100vw; height: 100vh; overflow: hidden;
+    }
+
+    .top-header {
+      height: 48px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px; gap: 8px; flex-shrink: 0;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    }
+    .top-header::-webkit-scrollbar { display: none; }
+
+    .h-group { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .h-div { width: 1px; height: 20px; background: var(--border); margin: 0 2px; flex-shrink: 0; }
+
+    .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding-right: 2px; }
+    .brand-logo { display: flex; align-items: center; justify-content: center; color: var(--text-main); flex-shrink: 0; }
+    .brand-logo svg { display: block; width: 32px; height: 25px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-title { font-weight: 800; font-size: 12px; letter-spacing: 0.6px; color: var(--text-main); }
+    .brand-sub { font-weight: 500; font-size: 9.5px; letter-spacing: 0.2px; color: var(--text-muted); }
+
+    .project-title-input {
+      width: 112px; font-weight: 600; background: transparent; border-color: transparent;
+      padding: 3px 6px; font-size: 12px;
+    }
+    .project-title-input:hover, .project-title-input:focus {
+      background: var(--bg-surface); border-color: var(--border);
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE (flex: 1; min-height: 0)
+       ========================================================================== */
+    .workspace {
+      flex: 1; min-height: 0; min-width: 0;
+      display: flex; overflow: hidden;
+    }
+
+    /* Left Tool Rail (44px) */
+    .tool-rail {
+      width: 44px; background: var(--bg-panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 6px 0; gap: 4px; flex-shrink: 0; overflow-y: auto; scrollbar-width: none;
+    }
+    .tool-rail::-webkit-scrollbar { display: none; }
+    .rail-btn {
+      width: 30px; height: 30px; padding: 0; border-radius: var(--radius-md);
+      background: transparent; border: 1px solid transparent; color: var(--text-muted);
+    }
+    .rail-btn:hover { background: var(--bg-surface); color: var(--text-main); border-color: var(--border); }
+    .rail-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    [data-theme="dark"] .rail-btn.active { color: #8cb4ff; }
+    .rail-sep { width: 22px; height: 1px; background: var(--border); margin: 2px 0; flex-shrink: 0; }
+    .brush-pill {
+      display: flex; flex-direction: column; gap: 2px; width: 30px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 2px; flex-shrink: 0;
+    }
+    .brush-pill button {
+      width: 100%; height: 18px; padding: 0; font-size: 10px; border: none; background: transparent;
+    }
+    .brush-pill button.active { background: var(--accent); color: #fff; }
+
+    /* Left Asset Dock (236px, collapsible) */
+    .asset-dock {
+      width: 236px; background: var(--bg-panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0; min-height: 0;
+      transition: width 0.16s ease; overflow: hidden;
+    }
+    .asset-dock.collapsed { width: 0; border-right: none; }
+
+    .dock-header {
+      height: 32px; padding: 0 9px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 700; font-size: 11px; color: var(--text-muted); flex-shrink: 0;
+    }
+    .dock-main-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 6px 7px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .dock-main-tabs button {
+      padding: 5px 4px; font-size: 11px; font-weight: 600;
+      background: var(--bg-surface); color: var(--text-muted);
+    }
+    .dock-main-tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .cat-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 6px 7px; border-bottom: 1px solid var(--border); background: var(--bg-app); flex-shrink: 0;
+    }
+    .cat-tabs.hidden { display: none; }
+    .cat-tabs button {
+      padding: 4px 3px; font-size: 10.5px; background: var(--bg-panel); color: var(--text-muted);
+    }
+    .cat-tabs button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    [data-theme="dark"] .cat-tabs button.active { color: #8cb4ff; }
+
+    .motion-toolbar {
+      padding: 6px 7px; border-bottom: 1px solid var(--border); background: var(--bg-app);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-shrink: 0;
+    }
+    .motion-toolbar.hidden { display: none; }
+
+    .dock-scroll { flex: 1; overflow-y: auto; padding: 7px; min-height: 0; }
+    .parts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .part-card {
+      background: var(--bg-surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-md); padding: 6px 5px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%;
+    }
+    .part-card:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .part-card.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+    .part-card canvas {
+      width: 56px; height: 56px; image-rendering: pixelated; border-radius: 4px;
+      background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 10px 10px;
+      border: 1px solid var(--border); display: block;
+    }
+    .part-card .none-box {
+      width: 56px; height: 56px; border-radius: 4px; border: 1px dashed var(--border-strong);
+      display: grid; place-items: center; color: var(--text-dim); background: var(--bg-app);
+    }
+    .part-card span {
+      font-size: 10.5px; font-weight: 500; text-align: center; color: var(--text-main);
+      width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .motion-list { display: flex; flex-direction: column; gap: 5px; }
+    .motion-card {
+      background: var(--bg-surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-md); padding: 7px 8px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; text-align: left; width: 100%;
+    }
+    .motion-card:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .motion-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+    .motion-ico {
+      width: 30px; height: 30px; border-radius: var(--radius-sm);
+      background: var(--bg-app); border: 1px solid var(--border);
+      display: grid; place-items: center; color: var(--accent); flex-shrink: 0;
+    }
+    .motion-info { flex: 1; min-width: 0; }
+    .motion-title {
+      font-size: 11px; font-weight: 600; color: var(--text-main);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+    .motion-badge {
+      font-size: 9.5px; font-family: var(--font-mono); color: var(--text-muted);
+      background: var(--bg-app); border: 1px solid var(--border);
+      padding: 1px 4px; border-radius: 999px; flex-shrink: 0;
+    }
+    .motion-desc { font-size: 10px; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
+
+    /* Center Canvas Stage */
+    .center-stage {
+      flex: 1; min-width: 0; min-height: 0;
+      display: flex; flex-direction: column; position: relative; background: var(--canvas-bg);
+    }
+    .stage-overlay-top {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 6px; z-index: 10; pointer-events: none;
+      max-width: calc(100% - 16px); flex-wrap: wrap; justify-content: center;
+    }
+    .float-pill {
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: 999px; padding: 2px; display: flex; align-items: center; gap: 2px;
+      box-shadow: var(--shadow-sm); pointer-events: auto;
+    }
+    .float-pill button {
+      border: none; background: transparent; border-radius: 999px;
+      padding: 3px 8px; font-size: 11px; color: var(--text-muted); height: 24px;
+    }
+    .float-pill button:hover { background: var(--bg-hover); color: var(--text-main); }
+    .float-pill button.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+    .canvas-viewport {
+      flex: 1; position: relative; overflow: hidden; min-width: 0; min-height: 0; cursor: crosshair;
+    }
+    .canvas-viewport.panning { cursor: grab; }
+    .canvas-viewport.panning:active { cursor: grabbing; }
+    #mainCanvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+    .status-bar {
+      height: 24px; background: var(--bg-panel); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px; font-size: 10.5px; color: var(--text-muted);
+      font-family: var(--font-mono); flex-shrink: 0; overflow: hidden;
+    }
+    .status-group { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+
+    /* Right Inspector Dock (236px, collapsible) */
+    .right-dock {
+      width: 236px; background: var(--bg-panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0; min-height: 0;
+      overflow-y: auto; transition: width 0.16s ease;
+    }
+    .right-dock.collapsed { width: 0; border-left: none; overflow: hidden; }
+    .r-section { padding: 9px; border-bottom: 1px solid var(--border); }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 7px;
+    }
+
+    .tint-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .tint-chip {
+      display: flex; align-items: center; gap: 5px; background: var(--bg-surface);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px 5px;
+    }
+    .tint-chip label { font-size: 10.5px; color: var(--text-muted); flex: 1; cursor: pointer; }
+    .tint-chip input[type="color"] { width: 20px; height: 18px; border: none; background: transparent; cursor: pointer; padding: 0; }
+
+    .color-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .swatch-pair { position: relative; width: 36px; height: 30px; flex-shrink: 0; cursor: pointer; }
+    .sw-pri, .sw-sec {
+      position: absolute; width: 22px; height: 22px; border-radius: 4px;
+      border: 2px solid var(--bg-elevated); box-shadow: var(--shadow-sm);
+    }
+    .sw-pri { top: 0; left: 0; z-index: 2; }
+    .sw-sec { bottom: 0; right: 0; z-index: 1; }
+    .palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+    .pal-cell {
+      aspect-ratio: 1; border-radius: 3px; border: 1px solid rgba(128, 128, 128, 0.25); cursor: pointer;
+    }
+    .pal-cell:hover { transform: scale(1.14); z-index: 2; border-color: #fff; }
+
+    .layer-actions { display: flex; gap: 3px; margin-bottom: 6px; flex-wrap: nowrap; }
+    .layer-actions .icon-btn { width: 26px; height: 26px; }
+    .layer-list { display: flex; flex-direction: column; gap: 4px; max-height: 195px; overflow-y: auto; }
+    .layer-row {
+      display: flex; align-items: center; gap: 6px; padding: 4px 5px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .layer-row.active { background: var(--accent-soft); border-color: var(--accent); }
+    .layer-thumb {
+      width: 24px; height: 24px; image-rendering: pixelated; border-radius: 3px;
+      background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 8px 8px;
+      border: 1px solid var(--border); flex-shrink: 0; display: block;
+    }
+    .layer-meta { flex: 1; min-width: 0; }
+    .layer-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .layer-tag { font-size: 9.5px; color: var(--text-dim); }
+    .opacity-bar { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 10.5px; color: var(--text-muted); }
+    .opacity-bar input[type="range"] { flex: 1; accent-color: var(--accent); min-width: 0; }
+
+    /* ==========================================================================
+       BOTTOM ANIMATION TIMELINE (128px, hideable)
+       ========================================================================== */
+    .timeline-dock {
+      height: 128px; background: var(--bg-panel); border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .timeline-dock.hidden { display: none; }
+    .timeline-bar {
+      height: 36px; border-bottom: 1px solid var(--border); padding: 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+    }
+    .timeline-bar::-webkit-scrollbar { display: none; }
+    .timeline-strip {
+      flex: 1; display: flex; align-items: center; gap: 7px; padding: 6px 10px;
+      overflow-x: auto; overflow-y: hidden;
+    }
+    .frame-card {
+      width: 68px; background: var(--bg-surface); border: 2px solid var(--border);
+      border-radius: var(--radius-md); padding: 3px; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; cursor: pointer; flex-shrink: 0;
+    }
+    .frame-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .frame-card canvas {
+      width: 50px; height: 50px; image-rendering: pixelated; border-radius: 3px;
+      background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 10px 10px;
+      display: block;
+    }
+    .frame-card span { font-size: 9.5px; font-family: var(--font-mono); color: var(--text-muted); }
+
+    /* ==========================================================================
+       MODALS & TOASTS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 620px; max-height: 90vh; background: var(--bg-panel);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 13px;
+    }
+    .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .modal-foot {
+      padding: 9px 14px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .export-preview {
+      min-height: 190px; max-height: 250px; border: 1px solid var(--border); border-radius: var(--radius-md);
+      background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 16px 16px;
+      display: flex; align-items: center; justify-content: center; padding: 10px; overflow: auto;
+    }
+    .export-preview img { max-width: 100%; max-height: 220px; image-rendering: pixelated; box-shadow: var(--shadow-sm); }
+    .form-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .toast-wrap {
+      position: fixed; bottom: 14px; right: 14px; display: flex; flex-direction: column; gap: 6px;
+      z-index: 2000; pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent); color: var(--text-main);
+      padding: 8px 12px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+      font-size: 11.5px; animation: toastIn 0.16s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER (48px, compact & clip-free) -->
+    <header class="top-header">
+      <div class="h-group">
+        <div class="brand">
+          <div class="brand-logo" id="brandLogo"></div>
+          <div class="brand-text">
+            <span class="brand-title">PIXELIA</span>
+            <span class="brand-sub">Animation Studio</span>
+          </div>
+        </div>
+        <input type="text" id="projectTitle" class="project-title-input" value="勇者キャラ" title="プロジェクト名" />
+        <div class="h-div"></div>
+        <button id="btnUndo" class="icon-btn" title="元に戻す (Ctrl+Z)"></button>
+        <button id="btnRedo" class="icon-btn" title="やり直す (Ctrl+Y)"></button>
+        <div class="h-div"></div>
+        <button id="btnNewProject" title="新規プロジェクト（初期勇者にリセット）"></button>
+        <button id="btnLoadJson" title="JSONプロジェクト読込"></button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+        <button id="btnSaveJson" title="JSONプロジェクト保存"></button>
+      </div>
+
+      <div class="h-group">
+        <button id="btnToggleInspector" class="icon-btn active" title="右インスペクタ表示切替"></button>
+        <button id="btnToggleTimeline" class="active" title="タイムライン表示切替"></button>
+        <button id="btnThemeToggle" class="icon-btn" title="ダーク / ライトテーマ切替"></button>
+        <div class="h-div"></div>
+        <button id="btnOpenExport" class="primary" title="PNG / SVG / SpriteSheet / GIF 書き出し"></button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT TOOL RAIL (44px) -->
+      <nav class="tool-rail" id="toolRail">
+        <button class="rail-btn active" id="btnToggleParts" title="アセットドック開閉"></button>
+        <div class="rail-sep"></div>
+        <button class="rail-btn active" data-tool="pen" title="ペン (B)"></button>
+        <button class="rail-btn" data-tool="eraser" title="消しゴム (E)"></button>
+        <button class="rail-btn" data-tool="fill" title="塗りつぶし (G)"></button>
+        <button class="rail-btn" data-tool="eyedropper" title="スポイト (I / 右クリック)"></button>
+        <button class="rail-btn" data-tool="line" title="直線 (L)"></button>
+        <button class="rail-btn" data-tool="rect" title="矩形枠 (R)"></button>
+        <button class="rail-btn" data-tool="rectFill" title="矩形塗り"></button>
+        <button class="rail-btn" data-tool="pan" title="キャンバス移動 (Space+ドラッグ)"></button>
+        <div class="rail-sep"></div>
+        <div class="brush-pill" id="brushSizeGroup" title="ブラシサイズ">
+          <button data-size="1" class="active">1</button>
+          <button data-size="2">2</button>
+          <button data-size="3">3</button>
+        </div>
+        <div class="rail-sep"></div>
+        <button class="rail-btn" id="btnMirrorX" title="左右対称ミラー描画"></button>
+        <button class="rail-btn" id="btnFlipH" title="選択レイヤー左右反転"></button>
+        <button class="rail-btn" id="btnShiftUp" title="上に1px移動"></button>
+        <button class="rail-btn" id="btnShiftDown" title="下に1px移動"></button>
+        <button class="rail-btn" id="btnShiftLeft" title="左に1px移動"></button>
+        <button class="rail-btn" id="btnShiftRight" title="右に1px移動"></button>
+      </nav>
+
+      <!-- LEFT ASSET DOCK (236px, collapsible) -->
+      <aside class="asset-dock" id="assetDock">
+        <div class="dock-header">
+          <span>アセット / モーション</span>
+          <span id="partsCountLabel" style="font-weight:400;"></span>
+        </div>
+        <div class="dock-main-tabs" id="dockMainTabs">
+          <button data-main="chars" class="active">キャラ</button>
+          <button data-main="parts">パーツ</button>
+          <button data-main="motions">モーション</button>
+        </div>
+        <div class="cat-tabs hidden" id="partsCatTabs">
+          <button data-cat="body" class="active">素体</button>
+          <button data-cat="hair">髪</button>
+          <button data-cat="face">顔</button>
+          <button data-cat="clothes">服</button>
+          <button data-cat="equip">装備</button>
+        </div>
+        <div class="motion-toolbar hidden" id="motionToolbar">
+          <span style="font-size:10px;color:var(--text-muted);">クリックで即生成</span>
+          <button id="btnResetStillDock" class="sm-btn" title="現在のフレームのみ残して静止画に戻す"></button>
+        </div>
+        <div class="dock-scroll">
+          <div class="parts-grid" id="partsGrid"></div>
+          <div class="motion-list" id="motionList" style="display:none;"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER CANVAS WORKSPACE -->
+      <main class="center-stage">
+        <div class="stage-overlay-top">
+          <div class="float-pill" id="dirPill">
+            <button data-dir="down" class="active">前</button>
+            <button data-dir="left">左</button>
+            <button data-dir="right">右</button>
+            <button data-dir="up">後</button>
+          </div>
+          <div class="float-pill">
+            <button id="btnZoomOut" title="縮小"></button>
+            <button id="btnZoomReset" title="表示リセット">1200%</button>
+            <button id="btnZoomIn" title="拡大"></button>
+          </div>
+          <div class="float-pill">
+            <button id="btnToggleGrid" class="active" title="グリッド表示切替"></button>
+            <button id="btnToggleOnion" title="オニオンスキン表示切替"></button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvasViewport">
+          <canvas id="mainCanvas"></canvas>
+        </div>
+
+        <div class="status-bar">
+          <div class="status-group">
+            <span id="statusXY">X: -, Y: -</span>
+            <span id="statusActiveLayer">Layer: -</span>
+          </div>
+          <div class="status-group">
+            <span id="statusFrame">DOWN | 1/1</span>
+            <span>32×32</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT INSPECTOR DOCK (236px, collapsible) -->
+      <aside class="right-dock" id="rightDock">
+        <!-- Layer Manager -->
+        <section class="r-section">
+          <div class="sec-head">
+            <span>レイヤー管理</span>
+            <span id="layerCount" style="font-weight:400;">0</span>
+          </div>
+          <div class="layer-actions">
+            <button id="btnLayerAdd" class="icon-btn" title="新規レイヤー追加"></button>
+            <button id="btnLayerDup" class="icon-btn" title="レイヤー複製"></button>
+            <button id="btnLayerUp" class="icon-btn" title="上へ移動"></button>
+            <button id="btnLayerDown" class="icon-btn" title="下へ移動"></button>
+            <button id="btnLayerMerge" class="icon-btn" title="下のレイヤーと結合"></button>
+            <button id="btnLayerClear" class="icon-btn" title="レイヤー内容をクリア"></button>
+            <button id="btnLayerDel" class="icon-btn danger" title="レイヤー削除" style="margin-left:auto;"></button>
+          </div>
+          <div class="layer-list" id="layerList"></div>
+          <div class="opacity-bar">
+            <span>不透明度</span>
+            <input type="range" id="layerOpacity" min="0" max="100" value="100" />
+            <span id="layerOpacityVal" style="width:30px;text-align:right;">100%</span>
+          </div>
+        </section>
+
+        <!-- Color & Palette -->
+        <section class="r-section">
+          <div class="sec-head">
+            <span>描画カラー</span>
+            <select id="paletteSelect" style="font-size:10.5px;padding:2px 4px;">
+              <option value="fantasy">ファンタジー</option>
+              <option value="retro">レトロ</option>
+              <option value="pastel">パステル</option>
+              <option value="mono">モノクロ</option>
+            </select>
+          </div>
+          <div class="color-row">
+            <div class="swatch-pair" id="swatchSwap" title="クリックでメイン/サブ色を入替">
+              <div class="sw-pri" id="swPrimary"></div>
+              <div class="sw-sec" id="swSecondary"></div>
+            </div>
+            <input type="color" id="colorPicker" value="#528bff" style="width:24px;height:24px;border:none;background:none;cursor:pointer;" />
+            <input type="text" id="colorHex" value="#528BFF" maxlength="7" style="width:66px;font-family:var(--font-mono);font-size:11px;" />
+            <button id="btnReplaceColor" class="sm-btn" title="選択レイヤー内のサブ色をメイン色に一括置換">置換</button>
+          </div>
+          <div class="palette-grid" id="paletteGrid"></div>
+        </section>
+
+        <!-- Part Tint -->
+        <section class="r-section">
+          <div class="sec-head"><span>パーツカラー (一括変更)</span></div>
+          <div class="tint-grid">
+            <div class="tint-chip">
+              <label for="tintBody">肌</label>
+              <input type="color" id="tintBody" value="#ffdbac" />
+            </div>
+            <div class="tint-chip">
+              <label for="tintHair">髪</label>
+              <input type="color" id="tintHair" value="#7b4826" />
+            </div>
+            <div class="tint-chip">
+              <label for="tintClothes">服</label>
+              <input type="color" id="tintClothes" value="#38a169" />
+            </div>
+            <div class="tint-chip">
+              <label for="tintEquip">装備</label>
+              <input type="color" id="tintEquip" value="#cbd5e1" />
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- BOTTOM ANIMATION TIMELINE (128px, hideable) -->
+    <section class="timeline-dock" id="timelineDock">
+      <div class="timeline-bar">
+        <div class="h-group">
+          <button id="btnAnimPlay" class="primary" style="min-width:72px;"></button>
+          <span style="color:var(--text-muted);font-size:11px;margin-left:4px;">FPS</span>
+          <input type="range" id="fpsSlider" min="1" max="24" value="8" style="width:70px;accent-color:var(--accent);" />
+          <span id="fpsVal" style="font-family:var(--font-mono);width:20px;font-size:11px;">8</span>
+          <div class="h-div"></div>
+          <button id="btnFrameAdd" title="空フレームを追加"></button>
+          <button id="btnFrameDup" title="現在のフレームを複製"></button>
+          <button id="btnFrameDel" class="danger" title="現在のフレームを削除"></button>
+          <button id="btnResetStillBar" title="1フレームの静止画に戻す"></button>
+        </div>
+        <div class="h-group">
+          <button id="btnHideTimeline" class="icon-btn" title="タイムラインを閉じる"></button>
+        </div>
+      </div>
+      <div class="timeline-strip" id="timelineStrip"></div>
+    </section>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>書き出し (Export)</span>
+        <button id="btnCloseExport" class="icon-btn"></button>
+      </div>
+      <div class="modal-body">
+        <div class="h-group" id="exportTabs">
+          <button data-fmt="png" class="active">PNG</button>
+          <button data-fmt="svg">SVG</button>
+          <button data-fmt="spritesheet">スプライトシート</button>
+          <button data-fmt="gif">GIFアニメ</button>
+        </div>
+        <div class="export-preview">
+          <img id="exportPreviewImg" alt="Preview" />
+        </div>
+        <div class="form-row">
+          <span style="color:var(--text-muted);">倍率</span>
+          <select id="exportScale">
+            <option value="1">1x (32px)</option>
+            <option value="2">2x (64px)</option>
+            <option value="4" selected>4x (128px)</option>
+            <option value="8">8x (256px)</option>
+            <option value="16">16x (512px)</option>
+          </select>
+          <span style="color:var(--text-muted);margin-left:6px;">背景</span>
+          <select id="exportBgType">
+            <option value="transparent">透過</option>
+            <option value="color">指定色</option>
+          </select>
+          <input type="color" id="exportBgColor" value="#1a1d24" style="width:26px;height:22px;border:none;background:none;" />
+          <div id="sheetLayoutWrap" style="display:none;align-items:center;gap:6px;margin-left:6px;">
+            <span style="color:var(--text-muted);">配置</span>
+            <select id="exportSheetLayout">
+              <option value="horizontal">横一列</option>
+              <option value="grid">グリッド</option>
+            </select>
+          </div>
+        </div>
+        <div id="exportInfo" style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);"></div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCopySvg" style="display:none;">SVGコピー</button>
+        <button id="btnCancelExport">閉じる</button>
+        <button id="btnDownloadExport" class="primary">ダウンロード</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    /* ==========================================================================
+       ASSETS LAYER 1: OFFICIAL SVG LOGO & CUSTOM 24x24 ICONS
+       ========================================================================== */
+    const ICONS = {
+      // Exact official logo geometry: viewBox 0 0 126 100, 32x25, currentColor path
+      logo: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 100" width="32" height="25" role="img" aria-label="PIXELIA Animation Studio"><rect x="10" y="30" width="20" height="20" fill="#0099FF"/><rect x="30" y="50" width="20" height="20" fill="#F50087"/><rect x="10" y="70" width="20" height="20" fill="#F5A600"/><path d="M 30 10 H 86 A 30 30 0 0 1 86 70 H 62 V 50 H 86 A 10 10 0 0 0 86 30 H 30 Z" fill="currentColor"/></svg>`,
+      fileNew: `<svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>`,
+      undo: `<svg class="ico" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>`,
+      redo: `<svg class="ico" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`,
+      zoomIn: `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`,
+      zoomOut: `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`,
+      grid: `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>`,
+      onion: `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6" opacity="0.45"/><circle cx="15" cy="12" r="6"/></svg>`,
+      timeline: `<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="13" rx="2"/><polygon points="10 7 15 9.5 10 12 10 7"/><line x1="2" y1="20" x2="22" y2="20"/><circle cx="8" cy="20" r="1.5" fill="currentColor"/></svg>`,
+      parts: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>`,
+      inspector: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>`,
+      sun: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+      moon: `<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      upload: `<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+      save: `<svg class="ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
+      download: `<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      pen: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>`,
+      eraser: `<svg class="ico" viewBox="0 0 24 24"><path d="M20 20H7L3 16a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5 5a2.4 2.4 0 0 1 0 3.4L13 20"/></svg>`,
+      fill: `<svg class="ico" viewBox="0 0 24 24"><path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M5 2l5 5"/><path d="M20 14c1.4 2 2 3.3 2 4.4a2 2 0 0 1-4 0c0-1.1.6-2.4 2-4.4z"/></svg>`,
+      eyedropper: `<svg class="ico" viewBox="0 0 24 24"><path d="M2 22l5-1 11-11-4-4L3 17l-1 5z"/><path d="M14 6l4 4"/><path d="M16 4l4 4"/></svg>`,
+      line: `<svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/></svg>`,
+      rect: `<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/></svg>`,
+      rectFill: `<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1" fill="currentColor"/></svg>`,
+      pan: `<svg class="ico" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>`,
+      mirror: `<svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2"/><polygon points="4 7 9 12 4 17 4 7"/><polygon points="20 7 15 12 20 17 20 7"/></svg>`,
+      flipH: `<svg class="ico" viewBox="0 0 24 24"><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/><line x1="3" y1="12" x2="21" y2="12"/></svg>`,
+      up: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>`,
+      down: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>`,
+      left: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`,
+      right: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`,
+      plus: `<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      copy: `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      merge: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="12 5 12 19"/><polyline points="7 14 12 19 17 14"/><line x1="5" y1="21" x2="19" y2="21"/></svg>`,
+      trash: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
+      clear: `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>`,
+      eye: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      eyeOff: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
+      play: `<svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>`,
+      stop: `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></svg>`,
+      close: `<svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      ban: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>`,
+      still: `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3"/></svg>`,
+      mIdle: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M12 9v7M9 12h6M10 21l2-5 2 5"/></svg>`,
+      mWalk: `<svg class="ico" viewBox="0 0 24 24"><circle cx="13" cy="5" r="2.5"/><path d="M12 8l-2 5 4 3 1 5M10 13l-3 5M9 10l5-1 3 3"/></svg>`,
+      mRun: `<svg class="ico" viewBox="0 0 24 24"><circle cx="15" cy="5" r="2.5"/><path d="M13 8l-3 4 4 2 2 6M10 12l-4 3-2 4M8 9l6-1 4 2"/></svg>`,
+      mJump: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v5M8 10l4-2 4 2M9 17l3-4 3 4"/><path d="M6 21h12" stroke-dasharray="2 2"/></svg>`,
+      mAttack: `<svg class="ico" viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>`,
+      mMagic: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M5 19l4-4M19 19l-2-2"/></svg>`,
+      mDamage: `<svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      mVictory: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8L12 2z"/></svg>`,
+      mDefeat: `<svg class="ico" viewBox="0 0 24 24"><circle cx="7" cy="16" r="2.5"/><path d="M10 17h9M13 17l2-3 4 1M4 20h16"/></svg>`
+    };
+
+    /* ==========================================================================
+       UTILITIES
+       ========================================================================== */
+    const uid = () => Math.random().toString(36).slice(2, 9);
+
+    function showToast(msg, type = "info") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0"; el.style.transition = "opacity 0.2s";
+        setTimeout(() => el.remove(), 220);
+      }, 2100);
+    }
+
+    function hexToRgb(hex) {
+      if (!hex || hex[0] !== "#") return [0, 0, 0];
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function rgbToHex(r, g, b) {
+      const c = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+      return `#${c(r)}${c(g)}${c(b)}`;
+    }
+    const shade = (hex, f) => { const [r, g, b] = hexToRgb(hex); return rgbToHex(r * f, g * f, b * f); };
+    const tint = (hex, a) => { const [r, g, b] = hexToRgb(hex); return rgbToHex(r + (255 - r) * a, g + (255 - g) * a, b + (255 - b) * a); };
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function stampGrid(rows, colorMap, ox = 0, oy = 0, w = 32, h = 32) {
+      const px = new Array(w * h).fill("");
+      for (let y = 0; y < rows.length; y++) {
+        const row = rows[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch === "." || ch === " ") continue;
+          const col = colorMap[ch];
+          if (!col) continue;
+          const tx = x + ox, ty = y + oy;
+          if (tx >= 0 && tx < w && ty >= 0 && ty < h) px[ty * w + tx] = col;
+        }
+      }
+      return px;
+    }
+
+    function flipPixelsH(px, w = 32, h = 32) {
+      const out = new Array(w * h).fill("");
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[y * w + (w - 1 - x)] = px[y * w + x];
+      return out;
+    }
+
+    function shiftPixels(px, dx, dy, w = 32, h = 32) {
+      const out = new Array(w * h).fill("");
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && nx < w && ny >= 0 && ny < h) out[ny * w + nx] = px[y * w + x];
+        }
+      }
+      return out;
+    }
+
+    function shiftRegion(px, yMin, yMax, dx, dy, w = 32, h = 32) {
+      const out = px.slice();
+      for (let y = yMin; y <= yMax; y++) for (let x = 0; x < w; x++) out[y * w + x] = "";
+      for (let y = yMin; y <= yMax; y++) {
+        for (let x = 0; x < w; x++) {
+          const col = px[y * w + x];
+          if (!col) continue;
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && nx < w && ny >= 0 && ny < h) out[ny * w + nx] = col;
+        }
+      }
+      return out;
+    }
+
+    function stepLegs(px, leftDy, rightDy, leftDx = 0, rightDx = 0, w = 32, h = 32) {
+      const out = px.slice();
+      const splitY = 20;
+      for (let y = splitY; y < h; y++) for (let x = 0; x < w; x++) out[y * w + x] = "";
+      for (let y = splitY; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const col = px[y * w + x];
+          if (!col) continue;
+          const isLeft = x < w / 2;
+          const nx = x + (isLeft ? leftDx : rightDx);
+          const ny = y + (isLeft ? leftDy : rightDy);
+          if (nx >= 0 && nx < w && ny >= 0 && ny < h) out[ny * w + nx] = col;
+        }
+      }
+      return out;
+    }
+
+    const tintFlash = (px, c = "#ffffff") => px.map((v) => (v ? c : ""));
+
+    function squashDown(px, amount = 2, w = 32, h = 32) {
+      const out = new Array(w * h).fill("");
+      for (let y = 0; y < h; y++) {
+        const ny = Math.min(h - 1, Math.floor(y * ((h - amount) / h)) + amount);
+        for (let x = 0; x < w; x++) if (px[y * w + x]) out[ny * w + x] = px[y * w + x];
+      }
+      return out;
+    }
+
+    function rotateFall(px, w = 32, h = 32) {
+      const out = new Array(w * h).fill("");
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const c = px[y * w + x];
+          if (!c) continue;
+          const nx = Math.min(w - 1, Math.max(0, y + 2));
+          const ny = Math.min(h - 1, Math.max(0, 29 - Math.floor((x - 6) * 0.7)));
+          out[ny * w + nx] = c;
+        }
+      }
+      return out;
+    }
+
+    function makeColorMap(baseHex, extra = {}) {
+      const b = baseHex || "#528bff";
+      return Object.assign({
+        O: "#181a24", M: b, H: tint(b, 0.35), D: shade(b, 0.72),
+        W: "#ffffff", G: "#f6c945", R: "#e5485d", S: "#cbd5e1", L: "#8d5b34", C: "#5eead4", F: "#3d2b22"
+      }, extra);
+    }
+
+    /* ==========================================================================
+       ASSETS LAYER 2: PALETTES, MOTIONS, PARTS & PRESETS
+       ========================================================================== */
+    const PALETTES = {
+      fantasy: [
+        "#181a24", "#3b3f54", "#7b849b", "#edf0f7", "#ffdbac", "#e0ac69", "#8d5524", "#4a2c18",
+        "#e5485d", "#ff8fa3", "#f97316", "#f6c945", "#38a169", "#4ade80", "#3b82f6", "#8b5cf6"
+      ],
+      retro: [
+        "#000000", "#1d2b53", "#7e2553", "#008751", "#ab5236", "#5f574f", "#c2c3c7", "#fff1e8",
+        "#ff004d", "#ffa300", "#ffec27", "#00e436", "#29adff", "#83769c", "#ff77a8", "#ffccaa"
+      ],
+      pastel: [
+        "#2d3142", "#6b7280", "#d1d5db", "#ffffff", "#ffd6e0", "#ffef9f", "#c1fba4", "#7bf1a8",
+        "#90f1ef", "#a0c4ff", "#bdb2ff", "#ffc6ff", "#ffadad", "#ffd6a5", "#fdffb6", "#caffbf"
+      ],
+      mono: [
+        "#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8",
+        "#e4e4e7", "#f4f4f5", "#fafafa", "#ffffff", "#1e293b", "#475569", "#94a3b8", "#cbd5e1"
+      ]
+    };
+
+    const MOTION_PRESETS = [
+      { id: "idle", name: "待機", frames: 4, fps: 5, icon: "mIdle", desc: "呼吸の上下揺れ＋まばたき" },
+      { id: "walk", name: "歩行", frames: 4, fps: 7, icon: "mWalk", desc: "左右の足運び＋バウンス" },
+      { id: "run", name: "走行", frames: 4, fps: 10, icon: "mRun", desc: "前傾ダッシュ＋土埃FX" },
+      { id: "jump", name: "ジャンプ", frames: 4, fps: 8, icon: "mJump", desc: "溜め→上昇→滞空→着地" },
+      { id: "attack", name: "攻撃", frames: 4, fps: 10, icon: "mAttack", desc: "踏み込み＋斬撃アークFX" },
+      { id: "magic", name: "魔法詠唱", frames: 4, fps: 7, icon: "mMagic", desc: "浮遊＋光の粒子・オーラFX" },
+      { id: "damage", name: "ダメージ", frames: 3, fps: 8, icon: "mDamage", desc: "ノックバック＋フラッシュFX" },
+      { id: "victory", name: "勝利", frames: 4, fps: 7, icon: "mVictory", desc: "小ジャンプ＋キラキラ星FX" },
+      { id: "defeat", name: "倒れる", frames: 4, fps: 5, icon: "mDefeat", desc: "ぐらつき→膝つき→倒れ込み" }
+    ];
+
+    const PARTS = {
+      body: [
+        {
+          id: "body_std", name: "スタンダード",
+          build(dir, color) {
+            const m = makeColorMap(color, { F: "#4a3222" });
+            const front = [
+              "....OOOOOOOO....", "...OMMMMMMMMO...", "..OMHMMMMMMHMO..", "..OMMMMMMMMMMO..",
+              "..OMMMMMMMMMMO..", "..ODMMMMMMMMDO..", "...ODDDDDDDDO...", "....OODDDDOO....",
+              "...OMMMMMMMMO...", "..OMM.MMMM.MMO..", "..OMM.MMMM.MMO..", "..ODM.MMMM.MDO..",
+              "...OO.DDDD.OO...", ".....OM..MO.....", ".....OM..MO.....", ".....OD..DO.....",
+              ".....OF..FO.....", "....OOF..FOO....", "....OOO..OOO...."
+            ];
+            const side = [
+              "....OOOOOOOO....", "...OMMMMMMMMO...", "..OMHMMMMMMMO...", "..OMMMMMMMMMO...",
+              "..OMMMMMMMMMO...", "..OMMMMMMMMMO...", "...OMMMMMMMO....", "....ODDDDDDO....",
+              ".....ODDDDO.....", "....OMMMMMMO....", "....OMMMMMMO....", "....OMMDDMMO....",
+              "....OMMMMMMO....", ".....ODDDDO.....", ".....OMMMMO.....", ".....OM..MO.....",
+              ".....OD..DO.....", ".....OF..FO.....", "....OOF..FO.....", "....OOO..OO....."
+            ];
+            if (dir === "left") return stampGrid(side, m, 8, 7);
+            if (dir === "right") return flipPixelsH(stampGrid(side, m, 8, 7));
+            return stampGrid(front, m, 8, 7);
+          }
+        },
+        {
+          id: "body_slim", name: "スリム",
+          build(dir, color) {
+            const m = makeColorMap(color, { F: "#3a2a24" });
+            const front = [
+              ".....OOOOOO.....", "....OMMMMMMO....", "...OMHMMMMMMO...", "...OMMMMMMMMO...",
+              "...OMMMMMMMMO...", "...ODMMMMMMDO...", "....ODDDDDDO....", ".....OODDDO.....",
+              "....OMMMMMMO....", "...OM.MMMM.MO...", "...OM.MMMM.MO...", "...OD.MMMM.DO...",
+              "....O.DDDD.O....", ".....OM..MO.....", ".....OM..MO.....", ".....OM..MO.....",
+              ".....OD..DO.....", ".....OF..FO.....", "....OOF..FOO....", "....OOO..OOO...."
+            ];
+            const px = stampGrid(front, m, 8, 7);
+            return dir === "right" ? flipPixelsH(px) : px;
+          }
+        },
+        {
+          id: "body_sturdy", name: "がっしり",
+          build(dir, color) {
+            const m = makeColorMap(color, { F: "#3d281c" });
+            const front = [
+              "...OOOOOOOOOO...", "..OMMMMMMMMMMO..", ".OMHMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.",
+              ".OMMMMMMMMMMMMO.", ".ODMMMMMMMMMMDO.", "..ODDDDDDDDDDO..", "...OODDDDDDOO...",
+              "..OMMMMMMMMMMO..", ".OMMM.MMMM.MMMO.", ".OMMM.MMMM.MMMO.", ".ODMM.MMMM.MMDO.",
+              "..OOO.DDDD.OOO..", "....OMM..MMO....", "....OMM..MMO....", "....ODD..DDO....",
+              "....OFF..FFO....", "...OOFF..FFOO...", "...OOOO..OOOO..."
+            ];
+            const px = stampGrid(front, m, 8, 8);
+            return dir === "right" ? flipPixelsH(px) : px;
+          }
+        },
+        {
+          id: "body_kemono", name: "ケモ耳ベース",
+          build(dir, color) {
+            const m = makeColorMap(color, { F: "#4a3222", E: "#8b5a2b", I: "#ffb3c1" });
+            const ears = ["..OO........OO..", ".OEEO......OEEO.", ".OEIO.OOOO.OIEO.", ".OEEOMMMMMMOEEO."];
+            const base = PARTS.body[0].build(dir, color);
+            const earPx = stampGrid(ears, m, 8, 4);
+            return base.map((v, i) => earPx[i] || v);
+          }
+        }
+      ],
+      hair: [
+        {
+          id: "hair_short", name: "ショート",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["....OOOOOOOO....", "..OOMMMHHMMMOO..", ".OMMMHHHHMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMDMM.MM.MMDMO.", ".OMD........DMO.", ".OD..........DO."];
+            const b = ["....OOOOOOOO....", "..OOMMMHHMMMOO..", ".OMMMHHHHMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMDDDDDDDDDDMO.", "..ODDDDDDDDDDO..", "...OOOOOOOOOO..."];
+            if (dir === "up") return stampGrid(b, m, 8, 5);
+            const px = stampGrid(f, m, 8, 5);
+            return dir === "right" ? flipPixelsH(px) : px;
+          }
+        },
+        {
+          id: "hair_spiky", name: "ツンツン",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["..O...OO...O....", "..OO.OMMO.OO....", ".OMMOMHHMOMMO...", "OMMMHHHHMMMMMO..", ".OMMMMMMMMMMMO..", ".OMD.M..M.MDMO..", ".OD........DMO.."];
+            const px = stampGrid(f, m, 8, 4);
+            return dir === "right" ? flipPixelsH(px) : px;
+          }
+        },
+        {
+          id: "hair_bob", name: "ボブ",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["....OOOOOOOO....", "..OOMMMHHMMMOO..", ".OMMMHHHHMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMDMMMMMMMMDMO.", ".OMD........DMO.", ".OMD........DMO.", ".ODD........DDO.", "..OO........OO.."];
+            const b = ["....OOOOOOOO....", "..OOMMMHHMMMOO..", ".OMMMHHHHMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMDDDDDDDDDDMO.", ".ODDDDDDDDDDDDO.", "..OOOOOOOOOOOO.."];
+            return stampGrid(dir === "up" ? b : f, m, 8, 5);
+          }
+        },
+        {
+          id: "hair_long", name: "ロング",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["....OOOOOOOO....", "..OOMMMHHMMMOO..", ".OMMMHHHHMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMDMM..MM.MDMO.", ".OMD........DMO.", ".OMD........DMO.", ".OMD........DMO.", ".OMD........DMO.", ".OMD........DMO.", ".ODD........DDO.", "..OO........OO.."];
+            const b = ["....OOOOOOOO....", "..OOMMMHHMMMOO..", ".OMMMHHHHMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".OMDDDDDDDDDDMO.", ".ODDDDDDDDDDDDO.", "..OOOOOOOOOOOO.."];
+            return stampGrid(dir === "up" ? b : f, m, 8, 5);
+          }
+        },
+        {
+          id: "hair_pony", name: "ポニーテール",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["......OOOO......", "....OOMHHMOO....", "..OOMMHHHHMMOO..", ".OMMMMMMMMMMMMO.", ".OMDMM.MM.MMDMO.", ".OMD........DMOO", ".OD..........DMO", ".............DMO", "..............OO"];
+            const px = stampGrid(f, m, 8, 4);
+            return dir === "right" ? flipPixelsH(px) : px;
+          }
+        },
+        {
+          id: "hair_twin", name: "ツインテール",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["....OOOOOOOO....", "..OOMMMHHMMMOO..", ".ORMMHHHHMMMMRO.", "OOMMMMMMMMMMMMOO", "OMMDMM..MM.MDMMO", "OMD..........DMO", "OMD..........DMO", "OMD..........DMO", "ODD..........DDO", ".OO..........OO."];
+            return stampGrid(f, m, 8, 5);
+          }
+        },
+        {
+          id: "hair_afro", name: "アフロ",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["...OOOOOOOOOO...", ".OOMMMMHHMMMMOO.", "OMMMMHHHHHHMMMMO", "OMMMMMMMMMMMMMMO", "OMMMMMMMMMMMMMMO", "OMDMMMMMMMMMMDMO", ".OD..........DO."];
+            return stampGrid(f, m, 8, 3);
+          }
+        },
+        {
+          id: "hair_center", name: "センター分け",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["....OOOOOOOO....", "..OOMMHHHHMMOO..", ".OMMMH.OO.HMMMO.", ".OMMM..OO..MMMO.", ".OMD........DMO.", ".OMD........DMO.", ".OD..........DO."];
+            return stampGrid(f, m, 8, 5);
+          }
+        },
+        {
+          id: "hair_veryshort", name: "ベリーショート",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["....OOOOOOOO....", "...OMMMHHMMMO...", "..OMMMMMMMMMMO..", "..ODMMMMMMMMDO.."];
+            return stampGrid(f, m, 8, 6);
+          }
+        },
+        {
+          id: "hair_hood", name: "フード",
+          build(dir, color) {
+            const m = makeColorMap(color);
+            const f = ["...OOOOOOOOOO...", "..OMMMHHHHMMMO..", ".OMMMMMMMMMMMMO.", ".OMD........DMO.", ".OMD........DMO.", ".OMD........DMO.", ".OMD........DMO.", "..ODD......DDO..", "...OOOOOOOOOO..."];
+            return stampGrid(f, m, 8, 5);
+          }
+        }
+      ],
+      face: [
+        {
+          id: "face_normal", name: "ノーマル",
+          build(dir) {
+            if (dir === "up") return new Array(1024).fill("");
+            const m = { E: "#181a24", W: "#ffffff", P: "#ff94a8" };
+            const f = ["..EW....EW..", "..EE....EE..", ".P........P."];
+            const l = [".WE.........", ".EE.........", "P..........."];
+            if (dir === "left") return stampGrid(l, m, 10, 11);
+            if (dir === "right") return flipPixelsH(stampGrid(l, m, 10, 11));
+            return stampGrid(f, m, 10, 11);
+          }
+        },
+        {
+          id: "face_smile", name: "にっこり",
+          build(dir) {
+            if (dir === "up") return new Array(1024).fill("");
+            return stampGrid(["..EE....EE..", ".E..E..E..E.", ".P...RR...P."], { E: "#181a24", P: "#ff94a8", R: "#d64557" }, 10, 11);
+          }
+        },
+        {
+          id: "face_cool", name: "キリッ",
+          build(dir) {
+            if (dir === "up") return new Array(1024).fill("");
+            return stampGrid([".BBB....BBB.", "..EE....EE..", ".....BB....."], { E: "#29366f", B: "#181a24" }, 10, 11);
+          }
+        },
+        {
+          id: "face_wink", name: "ウィンク",
+          build(dir) {
+            if (dir === "up") return new Array(1024).fill("");
+            return stampGrid(["..EW....EE..", "..EE........", ".P...EE...P."], { E: "#181a24", W: "#ffffff", P: "#ff94a8" }, 10, 11);
+          }
+        },
+        {
+          id: "face_surprise", name: "おどろき",
+          build(dir) {
+            if (dir === "up") return new Array(1024).fill("");
+            return stampGrid(["..EW....EW..", "..EE....EE..", ".....RR.....", ".....RR....."], { E: "#181a24", W: "#ffffff", R: "#d64557" }, 10, 11);
+          }
+        },
+        {
+          id: "face_jito", name: "ジト目",
+          build(dir) {
+            if (dir === "up") return new Array(1024).fill("");
+            return stampGrid([".GGG....GGG.", "..EE....EE..", ".....GG....."], { E: "#181a24", G: "#687185" }, 10, 11);
+          }
+        },
+        {
+          id: "face_glasses", name: "メガネ",
+          build(dir) {
+            if (dir === "up") return new Array(1024).fill("");
+            return stampGrid([".FFFF..FFFF.", ".FLEFFFFELF.", ".FFFF..FFFF."], { F: "#2b303b", L: "#bfe8ff", E: "#181a24" }, 10, 10);
+          }
+        },
+        {
+          id: "face_sunglasses", name: "サングラス",
+          build(dir) {
+            if (dir === "up") return new Array(1024).fill("");
+            return stampGrid([".BBBBBBBBBB.", ".BHB.BB.BHB.", ".BBB....BBB."], { B: "#14161c", H: "#528bff" }, 10, 10);
+          }
+        }
+      ],
+      clothes: [
+        { id: "cl_tunic", name: "冒険者チュニック", build(dir, c) { return stampGrid(["...OOOOOOOOOO...", "..OMHMMMMMMHMO..", "..OMMMMMMMMMMO..", "..ODMMMMMMMMDO..", "...OLLGGGGLLO...", "....OMMMMMMO....", "....ODDDDDDO...."], makeColorMap(c), 8, 16); } },
+        { id: "cl_armor", name: "ナイトアーマー", build(dir, c) { return stampGrid(["..OOOOOOOOOOOO..", ".OMHHMMMMMMHHMO.", ".OMMMGGGGGGMMMO.", "..ODMMMMMMMMDO..", "...ODDDDDDDDO...", "....OMMMMMMO....", "....ODDDDDDO...."], makeColorMap(c), 8, 16); } },
+        { id: "cl_robe", name: "魔法使いローブ", build(dir, c) { return stampGrid(["...OOOOOOOOOO...", "..OMMMGGGGMMMO..", "..OMMMMMMMMMMO..", "..OMMMMMMMMMMO..", "..ODMMMMMMMMDO..", "..ODMMMMMMMMDO..", "..OMMMGGGGMMMO..", "..OOOOOOOOOOOO.."], makeColorMap(c), 8, 16); } },
+        { id: "cl_hoodie", name: "パーカー", build(dir, c) { return stampGrid(["...OOOOOOOOOO...", "..OMMWMMMMWMMO..", "..OMMWMMMMWMMO..", "..OMMMMMMMMMMO..", "...ODDDDDDDDO...", "....ODDDDDDO...."], makeColorMap(c), 8, 16); } },
+        { id: "cl_sailor", name: "セーラー風", build(dir, c) { return stampGrid(["...OOOOOOOOOO...", "..OWWMMMMMMWWO..", "..OWWWWRRWWWWO..", "..OWWWWWWWWWWO..", "...OMMMMMMMMO...", "...ODDDDDDDDO..."], makeColorMap(c), 8, 16); } },
+        { id: "cl_ninja", name: "忍者装束", build(dir, c) { return stampGrid(["...OOOOOOOOOO...", "..OMMRRRRRRMMO..", "..OMMMMMMMMMMO..", "..ODMMRRRRMMDO..", "...ODDDDDDDDO...", "....OMMMMMMO....", "....ODDDDDDO...."], makeColorMap(c), 8, 16); } },
+        { id: "cl_dress", name: "ドレス", build(dir, c) { return stampGrid(["...OOOOOOOOOO...", "..OMHWWWWWWHMO..", "..OMMMMMMMMMMO..", "..OMMMMMMMMMMO..", ".OMMMMMMMMMMMMO.", ".ODDDDDDDDDDDDO.", ".OWWWWWWWWWWWWO."], makeColorMap(c), 8, 16); } },
+        { id: "cl_suit", name: "スーツ", build(dir, c) { return stampGrid(["...OOOOOOOOOO...", "..OMMWWRRWWMMO..", "..OMMWWRRWWMMO..", "..OMMMMMMMMMMO..", "...ODDDDDDDDO...", "....OMMMMMMO...."], makeColorMap(c), 8, 16); } },
+        { id: "cl_overall", name: "オーバーオール", build(dir, c) { return stampGrid(["...OOOOOOOOOO...", "..OWWMWWWWMWWO..", "..OWWGGGGGGWWO..", "..OMMMMMMMMMMO..", "...ODDDDDDDDO...", "....OMMMMMMO...."], makeColorMap(c), 8, 16); } },
+        { id: "cl_coat", name: "マントコート", build(dir, c) { return stampGrid(["..OOOOOOOOOOOO..", ".OMHHMMMMMMHHMO.", ".OMMMMMMMMMMMMO.", ".OMMMMMMMMMMMMO.", ".ODMMMMMMMMMMDO.", ".ODMMMMMMMMMMDO.", "..ODDDDDDDDDDO.."], makeColorMap(c), 8, 16); } }
+      ],
+      equip: [
+        { id: "eq_sword", name: "勇者の剣", build(dir, c) { const px = stampGrid([".....OO.", "....OHMO", "...OHMO.", "..OHMO..", ".OGGGO..", "..OLO...", ".OLO...."], makeColorMap(c), 21, 13); return dir === "left" ? flipPixelsH(px) : px; } },
+        { id: "eq_shield", name: "ナイトの盾", build(dir, c) { const px = stampGrid([".OOOOO.", "OSSSSSO", "OSMMMSO", "OSMDMSO", "OSSSSSO", ".OODDO.", "..OOO.."], makeColorMap(c), 4, 17); return dir === "right" ? flipPixelsH(px) : px; } },
+        { id: "eq_staff", name: "魔法の杖", build(dir, c) { const px = stampGrid(["..OOO..", ".OCWCO.", ".OCCCO.", "..OOO..", "..OLO..", "..OLO..", "..OLO..", "..OLO..", "..OLO..", "..OLO.."], makeColorMap(c), 22, 11); return dir === "left" ? flipPixelsH(px) : px; } },
+        { id: "eq_axe", name: "バトルアックス", build(dir, c) { const px = stampGrid(["..OOOO..", ".OHMMMO.", ".OMMMMO.", "..OOLO..", "...OLO..", "...OLO..", "...OLO.."], makeColorMap(c), 21, 13); return dir === "left" ? flipPixelsH(px) : px; } },
+        { id: "eq_bow", name: "弓", build(dir, c) { const px = stampGrid(["..OO.", ".OLWO", "OL.WO", "OL.WO", "OL.WO", ".OLWO", "..OO."], makeColorMap(c), 23, 14); return dir === "left" ? flipPixelsH(px) : px; } },
+        { id: "eq_crown", name: "王冠", build(dir, c) { return stampGrid([".O..OO..O.", "OGOOGGOOGO", "OGGRGGRGGO", "OOOOOOOOOO"], makeColorMap(c), 11, 2); } },
+        { id: "eq_magehat", name: "魔法使いの帽子", build(dir, c) { return stampGrid(["......OO......", ".....OMMO.....", "....OMMMMO....", "...OMMMMMMO...", "..OGGGGGGGGO..", "OOMMMMMMMMMMOO", "OOOOOOOOOOOOOO"], makeColorMap(c), 9, 1); } },
+        { id: "eq_ribbon", name: "リボン", build(dir, c) { return stampGrid(["OO..OO", "OMROMO", "OO..OO"], makeColorMap(c), 13, 3); } },
+        { id: "eq_wings", name: "天使の羽", build(dir, c) { return stampGrid(["OOO............OOO", "OWWO..........OWWO", "OWWWO........OWWWO", ".OWWWO......OWWWO.", "..OOOO......OOOO.."], makeColorMap(c), 7, 15); } },
+        { id: "eq_backpack", name: "リュック", build(dir, c) { return stampGrid([".OOOOOO.", "OMMMMMMO", "OMGGGGMO", "ODDDDDDO", "ODDDDDDO", ".OOOOOO."], makeColorMap(c), 12, 16); } }
+      ]
+    };
+
+    const PRESETS = [
+      { id: "pre_hero", name: "勇者", equipped: { body: "body_std", hair: "hair_spiky", face: "face_normal", clothes: "cl_tunic", equip: "eq_sword" }, tints: { body: "#ffdbac", hair: "#7b4826", clothes: "#38a169", equip: "#cbd5e1" } },
+      { id: "pre_mage", name: "魔法使い", equipped: { body: "body_slim", hair: "hair_long", face: "face_wink", clothes: "cl_robe", equip: "eq_magehat" }, tints: { body: "#ffe0bd", hair: "#a855f7", clothes: "#4c1d95", equip: "#5b21b6" } },
+      { id: "pre_knight", name: "騎士", equipped: { body: "body_sturdy", hair: "hair_short", face: "face_cool", clothes: "cl_armor", equip: "eq_shield" }, tints: { body: "#f1c27d", hair: "#eab308", clothes: "#94a3b8", equip: "#3b82f6" } },
+      { id: "pre_ninja", name: "忍者", equipped: { body: "body_slim", hair: "hair_hood", face: "face_jito", clothes: "cl_ninja", equip: "eq_sword" }, tints: { body: "#f1c27d", hair: "#1e293b", clothes: "#1e293b", equip: "#94a3b8" } },
+      { id: "pre_student", name: "学園", equipped: { body: "body_std", hair: "hair_bob", face: "face_glasses", clothes: "cl_sailor", equip: "eq_ribbon" }, tints: { body: "#ffdbac", hair: "#334155", clothes: "#2563eb", equip: "#e11d48" } },
+      { id: "pre_explorer", name: "探検家", equipped: { body: "body_kemono", hair: "hair_pony", face: "face_smile", clothes: "cl_overall", equip: "eq_backpack" }, tints: { body: "#e0ac69", hair: "#d97706", clothes: "#2563eb", equip: "#854d0e" } }
+    ];
+
+    /* ==========================================================================
+       CORE LAYER: Microkernel (EventBus, PluginRegistry, Layer, State, Canvas, Storage)
+       ========================================================================== */
+    class EventBus {
+      constructor() { this.map = new Map(); }
+      on(ev, fn) { if (!this.map.has(ev)) this.map.set(ev, new Set()); this.map.get(ev).add(fn); }
+      emit(ev, data) { this.map.get(ev)?.forEach((fn) => { try { fn(data); } catch (e) { console.error(e); } }); }
+    }
+
+    class PluginRegistry {
+      constructor(core) { this.core = core; this.plugins = new Map(); }
+      register(p) { this.plugins.set(p.name, p); return this; }
+      initAll() { for (const p of this.plugins.values()) p.init?.(this.core); }
+      get(name) { return this.plugins.get(name); }
+    }
+
+    class LayerManager {
+      constructor(core) {
+        this.core = core;
+        this.zOrder = { body: 10, clothes: 20, face: 30, hair: 40, equip: 50, fx: 55, custom: 60 };
+        this.labels = { body: "素体", clothes: "服", face: "顔", hair: "髪", equip: "装備", fx: "FX", custom: "カスタム" };
+      }
+      createLayer(name, type = "custom", pixels = null) {
+        return { id: uid(), name, type, visible: true, opacity: 1, pixels: pixels ? pixels.slice() : new Array(1024).fill("") };
+      }
+      ensureManagedLayer(frame, type) {
+        let idx = frame.layers.findIndex((l) => l.type === type);
+        if (idx !== -1) return idx;
+        const layer = this.createLayer(this.labels[type] || "レイヤー", type);
+        const prio = this.zOrder[type] ?? 60;
+        let insertAt = frame.layers.length;
+        for (let i = 0; i < frame.layers.length; i++) {
+          if ((this.zOrder[frame.layers[i].type] ?? 60) > prio) { insertAt = i; break; }
+        }
+        frame.layers.splice(insertAt, 0, layer);
+        return insertAt;
+      }
+    }
+
+    class StateManager {
+      constructor(core) {
+        this.core = core;
+        this.maxHistory = 50;
+        this.undoStack = [];
+        this.redoStack = [];
+        this.project = this.createEmptyProject();
+        this.ui = {
+          tool: "pen", brushSize: 1, showGrid: true, mirrorX: false, onionSkin: false,
+          isPlaying: false, timelineVisible: true, partsVisible: true, inspectorVisible: true,
+          activeLayerIndex: 0
+        };
+      }
+      createEmptyProject() {
+        const mkDir = () => ({
+          currentFrameIndex: 0,
+          frames: [{
+            id: uid(), name: "Frame 1",
+            layers: [{ id: uid(), name: "素体", type: "body", visible: true, opacity: 1, pixels: new Array(1024).fill("") }]
+          }]
+        });
+        return {
+          schemaVersion: "2.2", name: "勇者キャラ", width: 32, height: 32, fps: 8, currentDir: "down",
+          directions: { down: mkDir(), left: mkDir(), right: mkDir(), up: mkDir() },
+          character: {
+            equipped: { body: "body_std", hair: "hair_spiky", face: "face_normal", clothes: "cl_tunic", equip: "eq_sword" },
+            tints: { body: "#ffdbac", hair: "#7b4826", clothes: "#38a169", equip: "#cbd5e1" }
+          },
+          paletteName: "fantasy", primaryColor: "#528bff", secondaryColor: "#ffffff"
+        };
+      }
+      getDirData(dir = this.project.currentDir) { return this.project.directions[dir]; }
+      getCurrentFrame(dir = this.project.currentDir) {
+        const d = this.getDirData(dir);
+        d.currentFrameIndex = Math.max(0, Math.min(d.frames.length - 1, d.currentFrameIndex));
+        return d.frames[d.currentFrameIndex];
+      }
+      getActiveLayer() {
+        const f = this.getCurrentFrame();
+        this.ui.activeLayerIndex = Math.max(0, Math.min(f.layers.length - 1, this.ui.activeLayerIndex));
+        return f.layers[this.ui.activeLayerIndex];
+      }
+      clone(o) { return JSON.parse(JSON.stringify(o)); }
+      pushHistory() {
+        this.undoStack.push(this.clone(this.project));
+        if (this.undoStack.length > this.maxHistory) this.undoStack.shift();
+        this.redoStack = [];
+        this.core.bus.emit("history:changed");
+      }
+      undo() {
+        if (!this.undoStack.length) return;
+        this.redoStack.push(this.clone(this.project));
+        this.project = this.undoStack.pop();
+        this.core.bus.emit("state:restored");
+        this.core.bus.emit("history:changed");
+      }
+      redo() {
+        if (!this.redoStack.length) return;
+        this.undoStack.push(this.clone(this.project));
+        this.project = this.redoStack.pop();
+        this.core.bus.emit("state:restored");
+        this.core.bus.emit("history:changed");
+      }
+    }
+
+    class CanvasEngine {
+      constructor(core) {
+        this.core = core;
+        this.canvas = document.getElementById("mainCanvas");
+        this.ctx = this.canvas.getContext("2d");
+        this.viewport = document.getElementById("canvasViewport");
+        this.zoom = 10;
+        this.panX = 0;
+        this.panY = 0;
+        this.hoverCell = null;
+        this.previewStroke = null;
+        this.offCanvas = document.createElement("canvas");
+        this.initializedView = false;
+
+        window.addEventListener("resize", () => this.resizeViewport());
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(() => this.resizeViewport(!this.initializedView)).observe(this.viewport);
+        }
+      }
+      resizeViewport(shouldReset = false) {
+        const rect = this.viewport.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = Math.floor(rect.width * dpr);
+        this.canvas.height = Math.floor(rect.height * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (shouldReset) { this.initializedView = true; this.resetView(); }
+        else this.render();
+      }
+      resetView() {
+        const rect = this.viewport.getBoundingClientRect();
+        const vw = Math.max(240, rect.width), vh = Math.max(240, rect.height);
+        const { width, height } = this.core.state.project;
+        const fitZ = Math.floor(Math.min((vw - 72) / width, (vh - 88) / height));
+        this.zoom = Math.max(5, Math.min(14, fitZ || 10));
+        this.panX = Math.floor((vw - width * this.zoom) / 2);
+        this.panY = Math.floor((vh - height * this.zoom) / 2) + 12;
+        this.render();
+      }
+      setZoom(factor) {
+        const rect = this.viewport.getBoundingClientRect();
+        const cx = rect.width / 2, cy = rect.height / 2;
+        const oldZ = this.zoom;
+        const newZ = Math.max(2, Math.min(40, oldZ * factor));
+        this.panX = cx - (cx - this.panX) * (newZ / oldZ);
+        this.panY = cy - (cy - this.panY) * (newZ / oldZ);
+        this.zoom = newZ;
+        this.render();
+      }
+      screenToCell(clientX, clientY) {
+        const rect = this.viewport.getBoundingClientRect();
+        return {
+          x: Math.floor((clientX - rect.left - this.panX) / this.zoom),
+          y: Math.floor((clientY - rect.top - this.panY) / this.zoom)
+        };
+      }
+      compositeFrame(frame, target, scale = 1, bgColor = null) {
+        const { width, height } = this.core.state.project;
+        target.width = width * scale; target.height = height * scale;
+        const ctx = target.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, target.width, target.height);
+        if (bgColor) { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, target.width, target.height); }
+        for (const layer of frame.layers) {
+          if (!layer.visible || layer.opacity <= 0) continue;
+          ctx.globalAlpha = layer.opacity;
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              const col = layer.pixels[y * width + x];
+              if (col) { ctx.fillStyle = col; ctx.fillRect(x * scale, y * scale, scale, scale); }
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+      render() {
+        const rect = this.viewport.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const ctx = this.ctx;
+        const { width, height, currentDir } = this.core.state.project;
+        const ui = this.core.state.ui;
+        const cs = getComputedStyle(document.documentElement);
+
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        ctx.fillStyle = cs.getPropertyValue("--canvas-bg").trim() || "#0d0f14";
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        const cw = width * this.zoom, ch = height * this.zoom;
+        const ox = Math.floor(this.panX), oy = Math.floor(this.panY);
+
+        const sq = Math.max(5, Math.floor(this.zoom / 2));
+        const ca = cs.getPropertyValue("--checker-a").trim() || "#262b36";
+        const cb = cs.getPropertyValue("--checker-b").trim() || "#1d212a";
+        ctx.save();
+        ctx.beginPath(); ctx.rect(ox, oy, cw, ch); ctx.clip();
+        for (let y = 0; y < ch; y += sq) {
+          for (let x = 0; x < cw; x += sq) {
+            ctx.fillStyle = ((Math.floor(x / sq) + Math.floor(y / sq)) % 2 === 0) ? ca : cb;
+            ctx.fillRect(ox + x, oy + y, sq, sq);
+          }
+        }
+        ctx.restore();
+
+        const dirData = this.core.state.getDirData();
+        if (ui.onionSkin && dirData.frames.length > 1 && dirData.currentFrameIndex > 0) {
+          this.compositeFrame(dirData.frames[dirData.currentFrameIndex - 1], this.offCanvas, 1);
+          ctx.save(); ctx.globalAlpha = 0.28; ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(this.offCanvas, ox, oy, cw, ch); ctx.restore();
+        }
+
+        this.compositeFrame(this.core.state.getCurrentFrame(), this.offCanvas, 1);
+        ctx.save(); ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(this.offCanvas, ox, oy, cw, ch); ctx.restore();
+
+        if (this.previewStroke?.points.length) {
+          ctx.fillStyle = this.previewStroke.color;
+          for (const pt of this.previewStroke.points) {
+            if (pt.x >= 0 && pt.x < width && pt.y >= 0 && pt.y < height) {
+              ctx.fillRect(ox + pt.x * this.zoom, oy + pt.y * this.zoom, this.zoom, this.zoom);
+            }
+          }
+        }
+
+        if (ui.showGrid && this.zoom >= 5) {
+          ctx.strokeStyle = document.documentElement.dataset.theme === "light" ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.07)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0; x <= width; x++) { const px = ox + x * this.zoom + 0.5; ctx.moveTo(px, oy); ctx.lineTo(px, oy + ch); }
+          for (let y = 0; y <= height; y++) { const py = oy + y * this.zoom + 0.5; ctx.moveTo(ox, py); ctx.lineTo(ox + cw, py); }
+          ctx.stroke();
+        }
+
+        if (ui.mirrorX) {
+          const mx = ox + (width / 2) * this.zoom + 0.5;
+          ctx.strokeStyle = "rgba(82, 139, 255, 0.85)";
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(mx, oy); ctx.lineTo(mx, oy + ch); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.strokeStyle = cs.getPropertyValue("--border-strong").trim() || "#3e4658";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ox - 0.5, oy - 0.5, cw + 1, ch + 1);
+
+        if (this.hoverCell && this.hoverCell.x >= 0 && this.hoverCell.x < width && this.hoverCell.y >= 0 && this.hoverCell.y < height) {
+          const bs = (ui.tool === "pen" || ui.tool === "eraser") ? ui.brushSize : 1;
+          const off = Math.floor(bs / 2);
+          ctx.strokeStyle = "#528bff"; ctx.lineWidth = 1.5;
+          ctx.strokeRect(ox + (this.hoverCell.x - off) * this.zoom + 0.5, oy + (this.hoverCell.y - off) * this.zoom + 0.5, bs * this.zoom - 1, bs * this.zoom - 1);
+        }
+
+        const activeLayer = this.core.state.getActiveLayer();
+        document.getElementById("btnZoomReset").textContent = `${Math.round(this.zoom * 100)}%`;
+        document.getElementById("statusActiveLayer").textContent = `Layer: ${activeLayer ? activeLayer.name : "-"}`;
+        document.getElementById("statusFrame").textContent = `${currentDir.toUpperCase()} | ${dirData.currentFrameIndex + 1}/${dirData.frames.length}`;
+      }
+    }
+
+    class StorageManager {
+      constructor(core) { this.core = core; this.key = "pixelia_studio_v22"; this.timer = null; }
+      scheduleSave() { clearTimeout(this.timer); this.timer = setTimeout(() => this.save(), 400); }
+      save() { try { localStorage.setItem(this.key, JSON.stringify(this.core.state.project)); } catch {} }
+      load() {
+        try {
+          const raw = localStorage.getItem(this.key);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (data?.schemaVersion === "2.2" && data.directions?.down?.frames?.length) {
+            this.core.state.project = data;
+            return true;
+          }
+        } catch {}
+        return false;
+      }
+    }
+
+    /* ==========================================================================
+       PLUGINS LAYER (12 Plugins)
+       ========================================================================== */
+    const CharacterPlugin = {
+      name: "CharacterPlugin",
+      init(core) {
+        this.core = core;
+        const pill = document.getElementById("dirPill");
+        pill.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            core.state.project.currentDir = btn.dataset.dir;
+            pill.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+            core.bus.emit("render:all");
+            core.plugins.get("PartsPlugin").renderGrid();
+          });
+        });
+        [["tintBody", "body"], ["tintHair", "hair"], ["tintClothes", "clothes"], ["tintEquip", "equip"]].forEach(([id, cat]) => {
+          const el = document.getElementById(id);
+          el.addEventListener("input", () => {
+            core.state.project.character.tints[cat] = el.value;
+            this.renderEquippedPartToLayer(cat, false);
+            core.bus.emit("render:all");
+            core.plugins.get("PartsPlugin").renderGrid();
+          });
+        });
+        core.bus.on("state:restored", () => this.syncUI());
+      },
+      syncUI() {
+        const { currentDir, character, name } = this.core.state.project;
+        document.getElementById("projectTitle").value = name || "勇者キャラ";
+        document.getElementById("dirPill").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.dir === currentDir));
+        document.getElementById("tintBody").value = character.tints.body;
+        document.getElementById("tintHair").value = character.tints.hair;
+        document.getElementById("tintClothes").value = character.tints.clothes;
+        document.getElementById("tintEquip").value = character.tints.equip;
+      },
+      renderEquippedPartToLayer(cat, recordHistory = true) {
+        const core = this.core;
+        if (recordHistory) core.state.pushHistory();
+        const { equipped, tints } = core.state.project.character;
+        const partId = equipped[cat];
+        const partObj = partId ? (PARTS[cat] || []).find((p) => p.id === partId) : null;
+        for (const dir of ["down", "left", "right", "up"]) {
+          const frame = core.state.getCurrentFrame(dir);
+          const idx = core.layers.ensureManagedLayer(frame, cat);
+          frame.layers[idx].pixels = partObj ? partObj.build(dir, tints[cat]) : new Array(1024).fill("");
+          frame.layers[idx].visible = true;
+          if (dir === core.state.project.currentDir) core.state.ui.activeLayerIndex = idx;
+        }
+      },
+      applyPreset(preset, silent = false) {
+        const core = this.core;
+        if (!silent) core.state.pushHistory();
+        core.state.project.character.equipped = { ...preset.equipped };
+        core.state.project.character.tints = { ...preset.tints };
+        for (const cat of ["body", "clothes", "face", "hair", "equip"]) this.renderEquippedPartToLayer(cat, false);
+        this.syncUI();
+        core.bus.emit("render:all");
+        core.plugins.get("PartsPlugin").renderGrid();
+      }
+    };
+
+    const PartsPlugin = {
+      name: "PartsPlugin",
+      init(core) {
+        this.core = core;
+        this.mainTab = "chars";
+        this.currentCat = "body";
+
+        document.querySelectorAll("#dockMainTabs button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.mainTab = btn.dataset.main;
+            document.querySelectorAll("#dockMainTabs button").forEach((b) => b.classList.toggle("active", b === btn));
+            this.renderGrid();
+          });
+        });
+        document.querySelectorAll("#partsCatTabs button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.currentCat = btn.dataset.cat;
+            document.querySelectorAll("#partsCatTabs button").forEach((b) => b.classList.toggle("active", b === btn));
+            this.renderGrid();
+          });
+        });
+
+        const btnToggle = document.getElementById("btnToggleParts");
+        const dock = document.getElementById("assetDock");
+        btnToggle.addEventListener("click", () => {
+          core.state.ui.partsVisible = !core.state.ui.partsVisible;
+          dock.classList.toggle("collapsed", !core.state.ui.partsVisible);
+          btnToggle.classList.toggle("active", core.state.ui.partsVisible);
+          setTimeout(() => core.canvas.resizeViewport(), 180);
+        });
+
+        core.bus.on("state:restored", () => this.renderGrid());
+        this.renderGrid();
+      },
+      renderThumb(canvas, pixels) {
+        canvas.width = 32; canvas.height = 32;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, 32, 32);
+        for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+          const c = pixels[y * 32 + x];
+          if (c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); }
+        }
+      },
+      renderGrid() {
+        const grid = document.getElementById("partsGrid");
+        const motionList = document.getElementById("motionList");
+        const core = this.core;
+
+        document.getElementById("partsCatTabs").classList.toggle("hidden", this.mainTab !== "parts");
+        document.getElementById("motionToolbar").classList.toggle("hidden", this.mainTab !== "motions");
+        grid.style.display = this.mainTab === "motions" ? "none" : "grid";
+        motionList.style.display = this.mainTab === "motions" ? "flex" : "none";
+
+        if (this.mainTab === "motions") {
+          document.getElementById("partsCountLabel").textContent = `${MOTION_PRESETS.length}種`;
+          motionList.innerHTML = "";
+          const activeMotion = core.plugins.get("AnimationPlugin")?.activeMotionId;
+          for (const m of MOTION_PRESETS) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = `motion-card ${activeMotion === m.id ? "active" : ""}`;
+            card.innerHTML = `<div class="motion-ico">${ICONS[m.icon]}</div><div class="motion-info"><div class="motion-title"><span>${m.name}</span><span class="motion-badge">${m.frames}f/${m.fps}fps</span></div><div class="motion-desc">${m.desc}</div></div>`;
+            card.addEventListener("click", () => {
+              core.plugins.get("AnimationPlugin").generateMotion(m.id);
+              this.renderGrid();
+            });
+            motionList.appendChild(card);
+          }
+          return;
+        }
+
+        grid.innerHTML = "";
+        const dir = core.state.project.currentDir;
+        const { equipped, tints } = core.state.project.character;
+
+        if (this.mainTab === "chars") {
+          document.getElementById("partsCountLabel").textContent = `${PRESETS.length}種`;
+          for (const pre of PRESETS) {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "part-card";
+            const cv = document.createElement("canvas");
+            const combined = new Array(1024).fill("");
+            for (const cat of ["body", "clothes", "face", "hair", "equip"]) {
+              const item = PARTS[cat].find((p) => p.id === pre.equipped[cat]);
+              if (item) {
+                const px = item.build(dir, pre.tints[cat]);
+                for (let i = 0; i < 1024; i++) if (px[i]) combined[i] = px[i];
+              }
+            }
+            this.renderThumb(cv, combined);
+            const label = document.createElement("span"); label.textContent = pre.name;
+            btn.append(cv, label);
+            btn.addEventListener("click", () => {
+              core.plugins.get("CharacterPlugin").applyPreset(pre, false);
+              showToast(`プリセット「${pre.name}」を適用しました`, "success");
+            });
+            grid.appendChild(btn);
+          }
+          return;
+        }
+
+        const cat = this.currentCat;
+        const items = PARTS[cat] || [];
+        document.getElementById("partsCountLabel").textContent = `${items.length}種`;
+
+        if (cat !== "body") {
+          const noneBtn = document.createElement("button");
+          noneBtn.type = "button";
+          noneBtn.className = `part-card ${!equipped[cat] ? "selected" : ""}`;
+          const box = document.createElement("div"); box.className = "none-box"; box.innerHTML = ICONS.ban;
+          const lbl = document.createElement("span"); lbl.textContent = "外す (なし)";
+          noneBtn.append(box, lbl);
+          noneBtn.addEventListener("click", () => {
+            core.state.project.character.equipped[cat] = null;
+            core.plugins.get("CharacterPlugin").renderEquippedPartToLayer(cat, true);
+            core.bus.emit("render:all");
+            this.renderGrid();
+            showToast("パーツを外しました");
+          });
+          grid.appendChild(noneBtn);
+        }
+
+        for (const item of items) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `part-card ${equipped[cat] === item.id ? "selected" : ""}`;
+          const cv = document.createElement("canvas");
+          this.renderThumb(cv, item.build(dir, tints[cat]));
+          const lbl = document.createElement("span"); lbl.textContent = item.name;
+          btn.append(cv, lbl);
+          btn.addEventListener("click", () => {
+            core.state.project.character.equipped[cat] = item.id;
+            core.plugins.get("CharacterPlugin").renderEquippedPartToLayer(cat, true);
+            core.bus.emit("render:all");
+            this.renderGrid();
+            showToast(`「${item.name}」を装備しました`, "success");
+          });
+          grid.appendChild(btn);
+        }
+      }
+    };
+
+    const PixelEditorPlugin = {
+      name: "PixelEditorPlugin",
+      init(core) {
+        this.core = core;
+        this.isDrawing = false; this.isPanning = false; this.spaceDown = false;
+        this.lastCell = null; this.startCell = null; this.panStart = null;
+
+        document.querySelectorAll("#toolRail .rail-btn[data-tool]").forEach((btn) => {
+          btn.addEventListener("click", () => this.setTool(btn.dataset.tool));
+        });
+        document.querySelectorAll("#brushSizeGroup button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            core.state.ui.brushSize = Number(btn.dataset.size);
+            document.querySelectorAll("#brushSizeGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+          });
+        });
+
+        const btnMirror = document.getElementById("btnMirrorX");
+        btnMirror.addEventListener("click", () => {
+          core.state.ui.mirrorX = !core.state.ui.mirrorX;
+          btnMirror.classList.toggle("active", core.state.ui.mirrorX);
+          core.canvas.render();
+        });
+        document.getElementById("btnFlipH").addEventListener("click", () => this.flipLayerH());
+        document.getElementById("btnShiftUp").addEventListener("click", () => this.shiftLayer(0, -1));
+        document.getElementById("btnShiftDown").addEventListener("click", () => this.shiftLayer(0, 1));
+        document.getElementById("btnShiftLeft").addEventListener("click", () => this.shiftLayer(-1, 0));
+        document.getElementById("btnShiftRight").addEventListener("click", () => this.shiftLayer(1, 0));
+
+        const vp = core.canvas.viewport;
+        vp.addEventListener("contextmenu", (e) => e.preventDefault());
+        vp.addEventListener("pointerdown", (e) => this.onDown(e));
+        window.addEventListener("pointermove", (e) => this.onMove(e));
+        window.addEventListener("pointerup", () => this.onUp());
+        vp.addEventListener("wheel", (e) => { e.preventDefault(); core.canvas.setZoom(e.deltaY < 0 ? 1.15 : 0.87); }, { passive: false });
+
+        window.addEventListener("keydown", (e) => {
+          if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+          if (e.code === "Space") { this.spaceDown = true; vp.classList.add("panning"); }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? core.state.redo() : core.state.undo(); }
+          else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); core.state.redo(); }
+          else if (e.key.toLowerCase() === "b") this.setTool("pen");
+          else if (e.key.toLowerCase() === "e") this.setTool("eraser");
+          else if (e.key.toLowerCase() === "g") this.setTool("fill");
+          else if (e.key.toLowerCase() === "i") this.setTool("eyedropper");
+          else if (e.key.toLowerCase() === "l") this.setTool("line");
+          else if (e.key.toLowerCase() === "r") this.setTool("rect");
+        });
+        window.addEventListener("keyup", (e) => { if (e.code === "Space") { this.spaceDown = false; vp.classList.remove("panning"); } });
+      },
+      setTool(tool) {
+        this.core.state.ui.tool = tool;
+        document.querySelectorAll("#toolRail .rail-btn[data-tool]").forEach((b) => b.classList.toggle("active", b.dataset.tool === tool));
+        this.core.canvas.viewport.classList.toggle("panning", tool === "pan");
+      },
+      onDown(e) {
+        const core = this.core, tool = core.state.ui.tool;
+        if (e.button === 1 || this.spaceDown || tool === "pan") {
+          this.isPanning = true;
+          this.panStart = { x: e.clientX - core.canvas.panX, y: e.clientY - core.canvas.panY };
+          return;
+        }
+        const cell = core.canvas.screenToCell(e.clientX, e.clientY);
+        if (e.button === 2 || tool === "eyedropper") { this.pickColor(cell.x, cell.y); return; }
+        const layer = core.state.getActiveLayer();
+        if (!layer) return;
+
+        if (tool === "fill") {
+          core.state.pushHistory();
+          this.floodFill(layer, cell.x, cell.y, core.state.project.primaryColor);
+          core.bus.emit("render:all");
+          return;
+        }
+        if (tool === "pen" || tool === "eraser") {
+          core.state.pushHistory();
+          this.isDrawing = true; this.lastCell = cell;
+          this.drawBrush(layer, cell.x, cell.y, tool === "eraser" ? "" : core.state.project.primaryColor);
+          core.canvas.render();
+          return;
+        }
+        if (tool === "line" || tool === "rect" || tool === "rectFill") {
+          this.isDrawing = true; this.startCell = cell; this.updatePreview(cell);
+        }
+      },
+      onMove(e) {
+        const core = this.core;
+        if (this.isPanning) {
+          core.canvas.panX = e.clientX - this.panStart.x;
+          core.canvas.panY = e.clientY - this.panStart.y;
+          core.canvas.render();
+          return;
+        }
+        const cell = core.canvas.screenToCell(e.clientX, e.clientY);
+        core.canvas.hoverCell = cell;
+        document.getElementById("statusXY").textContent = (cell.x >= 0 && cell.x < 32 && cell.y >= 0 && cell.y < 32) ? `X:${cell.x} Y:${cell.y}` : "X:- Y:-";
+        if (!this.isDrawing) { core.canvas.render(); return; }
+        const tool = core.state.ui.tool, layer = core.state.getActiveLayer();
+        if (tool === "pen" || tool === "eraser") {
+          const col = tool === "eraser" ? "" : core.state.project.primaryColor;
+          for (const pt of this.bresenham(this.lastCell.x, this.lastCell.y, cell.x, cell.y)) this.drawBrush(layer, pt.x, pt.y, col);
+          this.lastCell = cell; core.canvas.render();
+        } else this.updatePreview(cell);
+      },
+      onUp() {
+        const core = this.core;
+        if (this.isPanning) { this.isPanning = false; return; }
+        if (!this.isDrawing) return;
+        this.isDrawing = false;
+        if (core.canvas.previewStroke) {
+          core.state.pushHistory();
+          const layer = core.state.getActiveLayer();
+          for (const pt of core.canvas.previewStroke.points) this.setPixel(layer, pt.x, pt.y, core.canvas.previewStroke.color);
+          core.canvas.previewStroke = null;
+        }
+        core.bus.emit("render:all");
+      },
+      setPixel(layer, x, y, col) {
+        if (x >= 0 && x < 32 && y >= 0 && y < 32) layer.pixels[y * 32 + x] = col;
+        if (this.core.state.ui.mirrorX) {
+          const mx = 31 - x;
+          if (mx >= 0 && mx < 32 && y >= 0 && y < 32) layer.pixels[y * 32 + mx] = col;
+        }
+      },
+      drawBrush(layer, cx, cy, col) {
+        const bs = this.core.state.ui.brushSize, off = Math.floor(bs / 2);
+        for (let dy = 0; dy < bs; dy++) for (let dx = 0; dx < bs; dx++) this.setPixel(layer, cx - off + dx, cy - off + dy, col);
+      },
+      bresenham(x0, y0, x1, y1) {
+        const pts = [];
+        let dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+        let sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx - dy;
+        while (true) {
+          pts.push({ x: x0, y: y0 });
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = 2 * err;
+          if (e2 > -dy) { err -= dy; x0 += sx; }
+          if (e2 < dx) { err += dx; y0 += sy; }
+        }
+        return pts;
+      },
+      updatePreview(end) {
+        const tool = this.core.state.ui.tool;
+        let pts = [];
+        if (tool === "line") pts = this.bresenham(this.startCell.x, this.startCell.y, end.x, end.y);
+        else {
+          const x0 = Math.min(this.startCell.x, end.x), x1 = Math.max(this.startCell.x, end.x);
+          const y0 = Math.min(this.startCell.y, end.y), y1 = Math.max(this.startCell.y, end.y);
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            if (tool === "rectFill" || x === x0 || x === x1 || y === y0 || y === y1) pts.push({ x, y });
+          }
+        }
+        this.core.canvas.previewStroke = { points: pts, color: this.core.state.project.primaryColor };
+        this.core.canvas.render();
+      },
+      floodFill(layer, sx, sy, fillCol) {
+        if (sx < 0 || sx >= 32 || sy < 0 || sy >= 32) return;
+        const target = layer.pixels[sy * 32 + sx];
+        if (target === fillCol) return;
+        const stack = [[sx, sy]];
+        while (stack.length) {
+          const [x, y] = stack.pop(), i = y * 32 + x;
+          if (layer.pixels[i] !== target) continue;
+          layer.pixels[i] = fillCol;
+          if (x > 0) stack.push([x - 1, y]); if (x < 31) stack.push([x + 1, y]);
+          if (y > 0) stack.push([x, y - 1]); if (y < 31) stack.push([x, y + 1]);
+        }
+      },
+      pickColor(x, y) {
+        if (x < 0 || x >= 32 || y < 0 || y >= 32) return;
+        const frame = this.core.state.getCurrentFrame();
+        for (let i = frame.layers.length - 1; i >= 0; i--) {
+          if (!frame.layers[i].visible) continue;
+          const c = frame.layers[i].pixels[y * 32 + x];
+          if (c) { this.core.plugins.get("ColorPlugin").setPrimary(c); return; }
+        }
+      },
+      shiftLayer(dx, dy) {
+        const l = this.core.state.getActiveLayer(); if (!l) return;
+        this.core.state.pushHistory(); l.pixels = shiftPixels(l.pixels, dx, dy); this.core.bus.emit("render:all");
+      },
+      flipLayerH() {
+        const l = this.core.state.getActiveLayer(); if (!l) return;
+        this.core.state.pushHistory(); l.pixels = flipPixelsH(l.pixels); this.core.bus.emit("render:all");
+      }
+    };
+
+    const ColorPlugin = {
+      name: "ColorPlugin",
+      init(core) {
+        this.core = core;
+        document.getElementById("swatchSwap").addEventListener("click", () => {
+          const p = core.state.project.primaryColor;
+          core.state.project.primaryColor = core.state.project.secondaryColor;
+          core.state.project.secondaryColor = p;
+          this.syncUI();
+        });
+        document.getElementById("colorPicker").addEventListener("input", (e) => this.setPrimary(e.target.value));
+        document.getElementById("colorHex").addEventListener("change", (e) => {
+          const v = e.target.value.trim();
+          if (/^#[0-9a-fA-F]{6}$/.test(v)) this.setPrimary(v); else this.syncUI();
+        });
+        document.getElementById("paletteSelect").addEventListener("change", (e) => {
+          core.state.project.paletteName = e.target.value;
+          this.renderPalette();
+        });
+        document.getElementById("btnReplaceColor").addEventListener("click", () => {
+          const l = core.state.getActiveLayer(); if (!l) return;
+          const from = core.state.project.secondaryColor.toLowerCase(), to = core.state.project.primaryColor.toLowerCase();
+          core.state.pushHistory();
+          let n = 0;
+          for (let i = 0; i < l.pixels.length; i++) if (l.pixels[i] && l.pixels[i].toLowerCase() === from) { l.pixels[i] = to; n++; }
+          core.bus.emit("render:all");
+          showToast(n ? `${n}px の色を置換しました` : "サブ色に一致するピクセルがありません");
+        });
+        core.bus.on("state:restored", () => { this.syncUI(); this.renderPalette(); });
+        this.syncUI(); this.renderPalette();
+      },
+      setPrimary(hex) { this.core.state.project.primaryColor = hex.toLowerCase(); this.syncUI(); },
+      syncUI() {
+        const { primaryColor, secondaryColor, paletteName } = this.core.state.project;
+        document.getElementById("swPrimary").style.background = primaryColor;
+        document.getElementById("swSecondary").style.background = secondaryColor;
+        document.getElementById("colorPicker").value = primaryColor;
+        document.getElementById("colorHex").value = primaryColor.toUpperCase();
+        document.getElementById("paletteSelect").value = paletteName || "fantasy";
+      },
+      renderPalette() {
+        const grid = document.getElementById("paletteGrid");
+        grid.innerHTML = "";
+        for (const col of (PALETTES[this.core.state.project.paletteName] || PALETTES.fantasy)) {
+          const el = document.createElement("div");
+          el.className = "pal-cell"; el.style.background = col;
+          el.title = `${col.toUpperCase()} (左:メイン / 右:サブ)`;
+          el.addEventListener("click", () => this.setPrimary(col));
+          el.addEventListener("contextmenu", (e) => { e.preventDefault(); this.core.state.project.secondaryColor = col; this.syncUI(); });
+          grid.appendChild(el);
+        }
+      }
+    };
+
+    const LayerPlugin = {
+      name: "LayerPlugin",
+      init(core) {
+        this.core = core;
+        document.getElementById("btnLayerAdd").addEventListener("click", () => {
+          core.state.pushHistory();
+          const f = core.state.getCurrentFrame();
+          f.layers.push(core.layers.createLayer(`カスタム ${f.layers.length + 1}`, "custom"));
+          core.state.ui.activeLayerIndex = f.layers.length - 1;
+          core.bus.emit("render:all");
+        });
+        document.getElementById("btnLayerDup").addEventListener("click", () => {
+          const f = core.state.getCurrentFrame(), cur = core.state.getActiveLayer();
+          if (!cur) return;
+          core.state.pushHistory();
+          const cp = core.layers.createLayer(`${cur.name} コピー`, "custom", cur.pixels);
+          cp.opacity = cur.opacity;
+          f.layers.splice(core.state.ui.activeLayerIndex + 1, 0, cp);
+          core.state.ui.activeLayerIndex++;
+          core.bus.emit("render:all");
+        });
+        document.getElementById("btnLayerUp").addEventListener("click", () => this.move(1));
+        document.getElementById("btnLayerDown").addEventListener("click", () => this.move(-1));
+        document.getElementById("btnLayerMerge").addEventListener("click", () => {
+          const f = core.state.getCurrentFrame(), idx = core.state.ui.activeLayerIndex;
+          if (idx <= 0) { showToast("下に結合するレイヤーがありません"); return; }
+          core.state.pushHistory();
+          const top = f.layers[idx], bot = f.layers[idx - 1];
+          for (let i = 0; i < 1024; i++) if (top.pixels[i]) bot.pixels[i] = top.pixels[i];
+          f.layers.splice(idx, 1);
+          core.state.ui.activeLayerIndex = idx - 1;
+          core.bus.emit("render:all");
+        });
+        document.getElementById("btnLayerClear").addEventListener("click", () => {
+          const l = core.state.getActiveLayer(); if (!l) return;
+          core.state.pushHistory(); l.pixels.fill(""); core.bus.emit("render:all");
+        });
+        document.getElementById("btnLayerDel").addEventListener("click", () => {
+          const f = core.state.getCurrentFrame();
+          if (f.layers.length <= 1) { showToast("最後のレイヤーは削除できません"); return; }
+          core.state.pushHistory();
+          f.layers.splice(core.state.ui.activeLayerIndex, 1);
+          core.state.ui.activeLayerIndex = Math.max(0, core.state.ui.activeLayerIndex - 1);
+          core.bus.emit("render:all");
+        });
+        document.getElementById("layerOpacity").addEventListener("input", (e) => {
+          const l = core.state.getActiveLayer(); if (!l) return;
+          l.opacity = Number(e.target.value) / 100;
+          document.getElementById("layerOpacityVal").textContent = `${e.target.value}%`;
+          core.canvas.render();
+        });
+        core.bus.on("render:all", () => this.renderList());
+      },
+      move(delta) {
+        const f = this.core.state.getCurrentFrame(), idx = this.core.state.ui.activeLayerIndex, next = idx + delta;
+        if (next < 0 || next >= f.layers.length) return;
+        this.core.state.pushHistory();
+        const [item] = f.layers.splice(idx, 1);
+        f.layers.splice(next, 0, item);
+        this.core.state.ui.activeLayerIndex = next;
+        this.core.bus.emit("render:all");
+      },
+      renderList() {
+        const list = document.getElementById("layerList");
+        list.innerHTML = "";
+        const f = this.core.state.getCurrentFrame();
+        document.getElementById("layerCount").textContent = `${f.layers.length}`;
+        for (let i = f.layers.length - 1; i >= 0; i--) {
+          const l = f.layers[i];
+          const row = document.createElement("div");
+          row.className = `layer-row ${i === this.core.state.ui.activeLayerIndex ? "active" : ""}`;
+          const cv = document.createElement("canvas");
+          cv.className = "layer-thumb"; cv.width = 32; cv.height = 32;
+          const ctx = cv.getContext("2d");
+          for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+            const c = l.pixels[y * 32 + x]; if (c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); }
+          }
+          const meta = document.createElement("div");
+          meta.className = "layer-meta";
+          meta.innerHTML = `<div class="layer-name">${l.name}</div><div class="layer-tag">${Math.round(l.opacity * 100)}%</div>`;
+          const vis = document.createElement("button");
+          vis.className = "icon-btn"; vis.style.border = "none"; vis.style.background = "transparent";
+          vis.innerHTML = l.visible ? ICONS.eye : ICONS.eyeOff;
+          vis.addEventListener("click", (e) => { e.stopPropagation(); l.visible = !l.visible; this.core.bus.emit("render:all"); });
+          row.addEventListener("click", () => { this.core.state.ui.activeLayerIndex = i; this.renderList(); this.core.canvas.render(); });
+          row.append(cv, meta, vis);
+          list.appendChild(row);
+        }
+        const active = this.core.state.getActiveLayer();
+        if (active) {
+          const pct = Math.round(active.opacity * 100);
+          document.getElementById("layerOpacity").value = pct;
+          document.getElementById("layerOpacityVal").textContent = `${pct}%`;
+        }
+      }
+    };
+
+    const AnimationPlugin = {
+      name: "AnimationPlugin",
+      init(core) {
+        this.core = core; this.timer = null; this.activeMotionId = null;
+        document.getElementById("btnAnimPlay").addEventListener("click", () => this.toggle());
+        const fpsSlider = document.getElementById("fpsSlider");
+        fpsSlider.addEventListener("input", () => {
+          core.state.project.fps = Number(fpsSlider.value);
+          document.getElementById("fpsVal").textContent = fpsSlider.value;
+          if (core.state.ui.isPlaying) { this.stop(); this.play(); }
+        });
+        document.getElementById("btnResetStillDock").addEventListener("click", () => this.resetToStill());
+        document.getElementById("btnResetStillBar").addEventListener("click", () => this.resetToStill());
+        this.updatePlayBtn();
+      },
+      updatePlayBtn() {
+        document.getElementById("btnAnimPlay").innerHTML = this.core.state.ui.isPlaying ? `${ICONS.stop} 停止` : `${ICONS.play} 再生`;
+      },
+      toggle() { this.core.state.ui.isPlaying ? this.stop() : this.play(); },
+      play() {
+        const d = this.core.state.getDirData();
+        if (d.frames.length <= 1) { showToast("2フレーム以上で再生できます（モーションタブをお試しください）"); return; }
+        this.core.state.ui.isPlaying = true;
+        this.updatePlayBtn();
+        this.timer = setInterval(() => {
+          const dirData = this.core.state.getDirData();
+          dirData.currentFrameIndex = (dirData.currentFrameIndex + 1) % dirData.frames.length;
+          this.core.canvas.render();
+          this.core.plugins.get("TimelinePlugin").highlight();
+        }, Math.max(40, Math.round(1000 / this.core.state.project.fps)));
+      },
+      stop() { this.core.state.ui.isPlaying = false; clearInterval(this.timer); this.updatePlayBtn(); },
+      resetToStill() {
+        const core = this.core; this.stop();
+        const d = core.state.getDirData();
+        core.state.pushHistory();
+        const keep = JSON.parse(JSON.stringify(d.frames[d.currentFrameIndex]));
+        keep.id = uid(); keep.name = "Frame 1";
+        keep.layers = keep.layers.filter((l) => l.type !== "fx");
+        d.frames = [keep]; d.currentFrameIndex = 0; this.activeMotionId = null;
+        core.bus.emit("render:all");
+        core.plugins.get("PartsPlugin").renderGrid();
+        showToast("1フレームの静止画に戻しました");
+      },
+      generateMotion(type) {
+        const core = this.core;
+        const preset = MOTION_PRESETS.find((m) => m.id === type);
+        if (!preset) return;
+        this.stop();
+        core.state.pushHistory();
+        const d = core.state.getDirData(), dir = core.state.project.currentDir;
+        const base = JSON.parse(JSON.stringify(d.frames[0]));
+        base.layers = base.layers.filter((l) => l.type !== "fx");
+
+        const mkFrame = (name, fn, fx = null) => {
+          const f = JSON.parse(JSON.stringify(base));
+          f.id = uid(); f.name = name;
+          f.layers.forEach(fn);
+          if (fx) { const idx = core.layers.ensureManagedLayer(f, "fx"); f.layers[idx].pixels = fx; f.layers[idx].visible = true; }
+          return f;
+        };
+
+        const fxSlash = (p) => {
+          const m = { W: "#ffffff", C: "#73eff7", B: "#41a6f6" };
+          const px = stampGrid(p === 1 ? [".....WW", "...WWCC", "..WCCBB", ".WCB...", "WCB....", "CB....."] : ["....WW.", "...WCC.", "..WCB..", ".WCB...", ".CB...."], m, 22, 12);
+          return dir === "left" ? flipPixelsH(px) : px;
+        };
+        const fxDust = (ox) => stampGrid([".LL.", "DLLD", ".DD."], { D: "#c2c3c7", L: "#f4f4f4" }, ox, 24);
+        const fxMagic = (p) => {
+          const m = { W: "#ffffff", C: "#73eff7", P: "#bdb2ff", Y: "#ffec27" };
+          const pats = [
+            ["..C.....P..", "...........", "...........", "...........", "...........", "...........", "..P.....C.."],
+            ["...W...W...", ".C.......P.", "...........", "...........", "...........", ".P.......C.", "...W...W..."],
+            ["....Y.Y....", "..W..C..W..", ".C.......P.", "...........", "...........", ".P.......C.", "..W..P..W.."],
+            ["..P.....C..", "....W.W....", "...........", "...........", "...........", "....W.W....", "..C.....P.."]
+          ];
+          return stampGrid(pats[p % 4], m, 10, 6);
+        };
+        const fxSpark = () => stampGrid(["..Y..R..", ".Y.WW.R.", "Y.WWWW.R", ".R.WW.Y.", "..R..Y.."], { Y: "#ffec27", R: "#ff4d6d", W: "#ffffff" }, 12, 10);
+        const fxStars = (p) => stampGrid(p % 2 === 0 ? [".Y..........W.", "YWY........P.P", ".Y..........W."] : ["...W......Y...", "..P.P....YWY..", "...W......Y..."], { Y: "#ffec27", W: "#ffffff", P: "#ff94a8" }, 9, 2);
+
+        let frames = [];
+        if (type === "idle") {
+          frames = [
+            mkFrame("Idle 1", () => {}),
+            mkFrame("Idle 2", (l) => { if (l.type !== "body") l.pixels = shiftPixels(l.pixels, 0, 1); }),
+            mkFrame("Idle 3", (l) => { if (l.type === "face") l.pixels = shiftRegion(l.pixels, 10, 13, 0, 1); else if (l.type !== "body") l.pixels = shiftPixels(l.pixels, 0, 1); }),
+            mkFrame("Idle 4", () => {})
+          ];
+        } else if (type === "walk") {
+          frames = [
+            mkFrame("Walk 1", () => {}),
+            mkFrame("Walk 2", (l) => { if (l.type === "body") l.pixels = stepLegs(l.pixels, -1, 1, -1, 1); else if (l.type === "equip") l.pixels = shiftPixels(l.pixels, -1, -1); else l.pixels = shiftPixels(l.pixels, 0, -1); }),
+            mkFrame("Walk 3", () => {}),
+            mkFrame("Walk 4", (l) => { if (l.type === "body") l.pixels = stepLegs(l.pixels, 1, -1, 1, -1); else if (l.type === "equip") l.pixels = shiftPixels(l.pixels, 1, -1); else l.pixels = shiftPixels(l.pixels, 0, -1); })
+          ];
+        } else if (type === "run") {
+          const lean = dir === "left" ? -1 : 1;
+          frames = [
+            mkFrame("Run 1", (l) => { if (l.type === "body") l.pixels = stepLegs(shiftPixels(l.pixels, lean, -1), -2, 1, -2, 2); else if (l.type === "hair") l.pixels = shiftPixels(l.pixels, -lean, -1); else l.pixels = shiftPixels(l.pixels, lean, -1); }, fxDust(dir === "left" ? 20 : 6)),
+            mkFrame("Run 2", (l) => { l.pixels = shiftPixels(l.pixels, lean, -2); }),
+            mkFrame("Run 3", (l) => { if (l.type === "body") l.pixels = stepLegs(shiftPixels(l.pixels, lean, -1), 1, -2, 2, -2); else if (l.type === "hair") l.pixels = shiftPixels(l.pixels, -lean, -1); else l.pixels = shiftPixels(l.pixels, lean, -1); }, fxDust(dir === "left" ? 22 : 4)),
+            mkFrame("Run 4", (l) => { l.pixels = shiftPixels(l.pixels, lean, -2); })
+          ];
+        } else if (type === "jump") {
+          frames = [
+            mkFrame("Jump 1", (l) => { l.pixels = squashDown(l.pixels, 2); }),
+            mkFrame("Jump 2", (l) => { l.pixels = shiftPixels(l.pixels, 0, -4); }),
+            mkFrame("Jump 3", (l) => { l.pixels = shiftPixels(l.pixels, 0, -5); if (l.type === "hair") l.pixels = shiftPixels(l.pixels, 0, 1); }),
+            mkFrame("Jump 4", (l) => { l.pixels = squashDown(l.pixels, 1); })
+          ];
+        } else if (type === "attack") {
+          const fwd = dir === "left" ? -1 : 1;
+          frames = [
+            mkFrame("Atk 1", (l) => { l.pixels = l.type === "equip" ? shiftPixels(l.pixels, -fwd * 2, -2) : shiftPixels(l.pixels, -fwd, 0); }),
+            mkFrame("Atk 2", (l) => { l.pixels = l.type === "equip" ? shiftPixels(l.pixels, fwd * 3, 1) : shiftPixels(l.pixels, fwd * 2, 0); }, fxSlash(1)),
+            mkFrame("Atk 3", (l) => { l.pixels = l.type === "equip" ? shiftPixels(l.pixels, fwd * 2, 2) : shiftPixels(l.pixels, fwd, 0); }, fxSlash(2)),
+            mkFrame("Atk 4", () => {})
+          ];
+        } else if (type === "magic") {
+          frames = [
+            mkFrame("Magic 1", (l) => { l.pixels = shiftPixels(l.pixels, 0, -1); }, fxMagic(0)),
+            mkFrame("Magic 2", (l) => { l.pixels = shiftPixels(l.pixels, 0, -2); }, fxMagic(1)),
+            mkFrame("Magic 3", (l) => { l.pixels = shiftPixels(l.pixels, 0, -2); }, fxMagic(2)),
+            mkFrame("Magic 4", (l) => { l.pixels = shiftPixels(l.pixels, 0, -1); }, fxMagic(3))
+          ];
+        } else if (type === "damage") {
+          const back = dir === "left" ? 2 : -2;
+          frames = [
+            mkFrame("Dmg 1", (l) => { l.pixels = tintFlash(shiftPixels(l.pixels, back, -1), "#ffffff"); }, fxSpark()),
+            mkFrame("Dmg 2", (l) => { l.pixels = shiftPixels(l.pixels, back, 0); }),
+            mkFrame("Dmg 3", (l) => { l.pixels = shiftPixels(l.pixels, Math.sign(back), 0); })
+          ];
+        } else if (type === "victory") {
+          frames = [
+            mkFrame("Win 1", (l) => { l.pixels = squashDown(l.pixels, 1); }, fxStars(0)),
+            mkFrame("Win 2", (l) => { l.pixels = shiftPixels(l.pixels, 0, -3); if (l.type === "equip") l.pixels = shiftPixels(l.pixels, 0, -2); }, fxStars(1)),
+            mkFrame("Win 3", (l) => { l.pixels = shiftPixels(l.pixels, 0, -1); }, fxStars(0)),
+            mkFrame("Win 4", () => {}, fxStars(1))
+          ];
+        } else if (type === "defeat") {
+          frames = [
+            mkFrame("KO 1", (l) => { l.pixels = shiftPixels(l.pixels, -1, 1); }),
+            mkFrame("KO 2", (l) => { l.pixels = squashDown(l.pixels, 4); }),
+            mkFrame("KO 3", (l) => { l.pixels = rotateFall(l.pixels); }),
+            mkFrame("KO 4", (l) => { l.pixels = shiftPixels(rotateFall(l.pixels), 0, 1); })
+          ];
+        }
+
+        d.frames = frames; d.currentFrameIndex = 0;
+        core.state.project.fps = preset.fps; this.activeMotionId = type;
+        document.getElementById("fpsSlider").value = preset.fps;
+        document.getElementById("fpsVal").textContent = preset.fps;
+
+        if (!core.state.ui.timelineVisible) {
+          core.state.ui.timelineVisible = true;
+          document.getElementById("timelineDock").classList.remove("hidden");
+          document.getElementById("btnToggleTimeline").classList.add("active");
+          setTimeout(() => core.canvas.resizeViewport(), 20);
+        }
+        core.bus.emit("render:all");
+        this.play();
+        showToast(`モーション「${preset.name}」を生成＆再生しました`, "success");
+      }
+    };
+
+    const TimelinePlugin = {
+      name: "TimelinePlugin",
+      init(core) {
+        this.core = core;
+        const dock = document.getElementById("timelineDock");
+        const toggleBtn = document.getElementById("btnToggleTimeline");
+        const setVisible = (v) => {
+          core.state.ui.timelineVisible = v;
+          dock.classList.toggle("hidden", !v);
+          toggleBtn.classList.toggle("active", v);
+          setTimeout(() => core.canvas.resizeViewport(), 20);
+        };
+        toggleBtn.addEventListener("click", () => setVisible(!core.state.ui.timelineVisible));
+        document.getElementById("btnHideTimeline").addEventListener("click", () => setVisible(false));
+
+        document.getElementById("btnFrameAdd").addEventListener("click", () => {
+          core.state.pushHistory();
+          const d = core.state.getDirData();
+          d.frames.splice(d.currentFrameIndex + 1, 0, { id: uid(), name: `Frame ${d.frames.length + 1}`, layers: [core.layers.createLayer("レイヤー 1")] });
+          d.currentFrameIndex++; core.bus.emit("render:all");
+        });
+        document.getElementById("btnFrameDup").addEventListener("click", () => {
+          core.state.pushHistory();
+          const d = core.state.getDirData();
+          const cp = JSON.parse(JSON.stringify(d.frames[d.currentFrameIndex]));
+          cp.id = uid(); cp.name = `Frame ${d.frames.length + 1}`;
+          d.frames.splice(d.currentFrameIndex + 1, 0, cp);
+          d.currentFrameIndex++; core.bus.emit("render:all");
+        });
+        document.getElementById("btnFrameDel").addEventListener("click", () => {
+          const d = core.state.getDirData();
+          if (d.frames.length <= 1) { showToast("最後のフレームは削除できません"); return; }
+          core.state.pushHistory();
+          d.frames.splice(d.currentFrameIndex, 1);
+          d.currentFrameIndex = Math.max(0, d.currentFrameIndex - 1);
+          core.bus.emit("render:all");
+        });
+        core.bus.on("render:all", () => this.render());
+      },
+      render() {
+        const strip = document.getElementById("timelineStrip");
+        strip.innerHTML = "";
+        const d = this.core.state.getDirData();
+        d.frames.forEach((f, i) => {
+          const card = document.createElement("div");
+          card.className = `frame-card ${i === d.currentFrameIndex ? "active" : ""}`;
+          const cv = document.createElement("canvas");
+          this.core.canvas.compositeFrame(f, cv, 1);
+          const sp = document.createElement("span"); sp.textContent = `#${i + 1}`;
+          card.append(cv, sp);
+          card.addEventListener("click", () => { d.currentFrameIndex = i; this.core.bus.emit("render:all"); });
+          strip.appendChild(card);
+        });
+      },
+      highlight() {
+        const idx = this.core.state.getDirData().currentFrameIndex;
+        const cards = document.getElementById("timelineStrip").children;
+        for (let i = 0; i < cards.length; i++) cards[i].classList.toggle("active", i === idx);
+      }
+    };
+
+    const PngExportPlugin = {
+      name: "PngExportPlugin",
+      init(core) { this.core = core; },
+      export(scale, bg) {
+        return new Promise((resolve) => {
+          const cv = document.createElement("canvas");
+          this.core.canvas.compositeFrame(this.core.state.getCurrentFrame(), cv, scale, bg);
+          cv.toBlob((blob) => resolve({ blob, w: cv.width, h: cv.height, ext: "png" }), "image/png");
+        });
+      }
+    };
+
+    const SvgExportPlugin = {
+      name: "SvgExportPlugin",
+      init(core) { this.core = core; this.lastSvg = ""; },
+      export(scale, bg) {
+        const f = this.core.state.getCurrentFrame(), flat = new Array(1024).fill("");
+        for (const l of f.layers) if (l.visible && l.opacity > 0) for (let i = 0; i < 1024; i++) if (l.pixels[i]) flat[i] = l.pixels[i];
+        let rects = bg ? `  <rect width="32" height="32" fill="${bg}"/>\n` : "";
+        for (let y = 0; y < 32; y++) {
+          let x = 0;
+          while (x < 32) {
+            const c = flat[y * 32 + x]; if (!c) { x++; continue; }
+            let run = 1; while (x + run < 32 && flat[y * 32 + x + run] === c) run++;
+            rects += `  <rect x="${x}" y="${y}" width="${run}" height="1" fill="${c}"/>\n`;
+            x += run;
+          }
+        }
+        const w = 32 * scale, h = 32 * scale;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 32 32" shape-rendering="crispEdges">\n${rects}</svg>`;
+        this.lastSvg = svg;
+        return { blob: new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), w, h, ext: "svg" };
+      }
+    };
+
+    const SpriteSheetPlugin = {
+      name: "SpriteSheetPlugin",
+      init(core) { this.core = core; },
+      export(scale, bg, layout) {
+        return new Promise((resolve) => {
+          const frames = this.core.state.getDirData().frames;
+          const cols = layout === "grid" ? Math.ceil(Math.sqrt(frames.length)) : frames.length;
+          const rows = Math.ceil(frames.length / cols);
+          const fw = 32 * scale, fh = 32 * scale;
+          const cv = document.createElement("canvas"); cv.width = cols * fw; cv.height = rows * fh;
+          const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
+          if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, cv.width, cv.height); }
+          const tmp = document.createElement("canvas");
+          frames.forEach((f, i) => { this.core.canvas.compositeFrame(f, tmp, scale); ctx.drawImage(tmp, (i % cols) * fw, Math.floor(i / cols) * fh); });
+          cv.toBlob((blob) => resolve({ blob, w: cv.width, h: cv.height, ext: "png" }), "image/png");
+        });
+      }
+    };
+
+    const GifExportPlugin = {
+      name: "GifExportPlugin",
+      init(core) { this.core = core; },
+      export(scale, bg) {
+        const frames = this.core.state.getDirData().frames;
+        const w = 32 * scale, h = 32 * scale, fps = this.core.state.project.fps;
+        const tmp = document.createElement("canvas");
+        const rgbaList = frames.map((f) => {
+          this.core.canvas.compositeFrame(f, tmp, scale, bg);
+          return tmp.getContext("2d").getImageData(0, 0, w, h).data;
+        });
+        const cmap = new Map(), pal = [[0, 0, 0]];
+        for (const rgba of rgbaList) {
+          for (let i = 0; i < rgba.length; i += 4) {
+            if (rgba[i + 3] < 128) continue;
+            const k = (rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2];
+            if (!cmap.has(k) && pal.length < 256) { cmap.set(k, pal.length); pal.push([rgba[i], rgba[i + 1], rgba[i + 2]]); }
+          }
+        }
+        let bits = 2; while ((1 << bits) < pal.length && bits < 8) bits++;
+        const out = [];
+        const ws = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
+        const wu = (v) => { out.push(v & 255, (v >> 8) & 255); };
+        ws("GIF89a"); wu(w); wu(h);
+        out.push(0x80 | ((bits - 1) << 4) | (bits - 1), 0, 0);
+        for (let i = 0; i < (1 << bits); i++) { const c = pal[i] || [0, 0, 0]; out.push(c[0], c[1], c[2]); }
+        if (rgbaList.length > 1) { out.push(0x21, 0xff, 0x0b); ws("NETSCAPE2.0"); out.push(3, 1, 0, 0, 0); }
+        const delay = Math.max(2, Math.round(100 / Math.max(1, fps)));
+        for (const rgba of rgbaList) {
+          const idx = new Uint8Array(w * h);
+          for (let p = 0, i = 0; i < rgba.length; i += 4, p++) idx[p] = rgba[i + 3] < 128 ? 0 : (cmap.get((rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2]) ?? 1);
+          out.push(0x21, 0xf9, 4, bg ? 8 : 9); wu(delay); out.push(0, 0);
+          out.push(0x2c); wu(0); wu(0); wu(w); wu(h); out.push(0);
+          const minC = Math.max(2, bits); out.push(minC);
+          const lzw = this.lzw(idx, minC);
+          for (let p = 0; p < lzw.length; p += 255) { const len = Math.min(255, lzw.length - p); out.push(len); for (let j = 0; j < len; j++) out.push(lzw[p + j]); }
+          out.push(0);
+        }
+        out.push(0x3b);
+        return { blob: new Blob([new Uint8Array(out)], { type: "image/gif" }), w, h, ext: "gif" };
+      },
+      lzw(idx, minC) {
+        const clr = 1 << minC, eoi = clr + 1;
+        let cs = minC + 1, nxt = eoi + 1, dict = new Map(), buf = 0, cnt = 0;
+        const bytes = [];
+        const emit = (c) => { buf |= c << cnt; cnt += cs; while (cnt >= 8) { bytes.push(buf & 255); buf >>= 8; cnt -= 8; } };
+        emit(clr);
+        let pre = idx[0];
+        for (let i = 1; i < idx.length; i++) {
+          const k = idx[i], key = (pre << 8) | k;
+          if (dict.has(key)) pre = dict.get(key);
+          else {
+            emit(pre);
+            if (nxt < 4096) { dict.set(key, nxt++); if (nxt > (1 << cs) && cs < 12) cs++; }
+            else { emit(clr); dict.clear(); cs = minC + 1; nxt = eoi + 1; }
+            pre = k;
+          }
+        }
+        emit(pre); emit(eoi);
+        if (cnt > 0) bytes.push(buf & 255);
+        return bytes;
+      }
+    };
+
+    const JsonExportPlugin = {
+      name: "JsonExportPlugin",
+      init(core) {
+        this.core = core; this.fmt = "png"; this.lastRes = null; this.lastUrl = null;
+        document.getElementById("btnSaveJson").addEventListener("click", () => {
+          triggerDownload(new Blob([JSON.stringify(core.state.project, null, 2)], { type: "application/json" }), `${core.state.project.name || "pixelia"}.json`);
+          showToast("JSONプロジェクトを保存しました", "success");
+        });
+        const fileIn = document.getElementById("jsonFileInput");
+        document.getElementById("btnLoadJson").addEventListener("click", () => fileIn.click());
+        fileIn.addEventListener("change", (e) => {
+          const file = e.target.files[0]; if (!file) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const data = JSON.parse(r.result);
+              if (!data.directions?.down?.frames) throw new Error("invalid");
+              core.state.pushHistory(); core.state.project = data;
+              core.bus.emit("state:restored"); core.bus.emit("render:all");
+              showToast("JSONを読み込みました", "success");
+            } catch { showToast("JSONの読み込みに失敗しました", "error"); }
+            fileIn.value = "";
+          };
+          r.readAsText(file);
+        });
+
+        const modal = document.getElementById("exportModal");
+        document.getElementById("btnOpenExport").addEventListener("click", () => { modal.classList.add("open"); this.refresh(); });
+        const close = () => modal.classList.remove("open");
+        document.getElementById("btnCloseExport").addEventListener("click", close);
+        document.getElementById("btnCancelExport").addEventListener("click", close);
+
+        document.querySelectorAll("#exportTabs button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.fmt = btn.dataset.fmt;
+            document.querySelectorAll("#exportTabs button").forEach((b) => b.classList.toggle("active", b === btn));
+            document.getElementById("sheetLayoutWrap").style.display = this.fmt === "spritesheet" ? "flex" : "none";
+            document.getElementById("btnCopySvg").style.display = this.fmt === "svg" ? "inline-flex" : "none";
+            this.refresh();
+          });
+        });
+        ["exportScale", "exportBgType", "exportBgColor", "exportSheetLayout"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => this.refresh());
+        });
+        document.getElementById("btnCopySvg").addEventListener("click", () => {
+          const svg = core.plugins.get("SvgExportPlugin").lastSvg; if (!svg) return;
+          const ta = document.createElement("textarea"); ta.value = svg;
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+          showToast("SVGコードをコピーしました", "success");
+        });
+        document.getElementById("btnDownloadExport").addEventListener("click", () => {
+          if (!this.lastRes) return;
+          const fname = `${core.state.project.name || "pixelia"}_${core.state.project.currentDir}_${this.fmt}.${this.lastRes.ext}`;
+          triggerDownload(this.lastRes.blob, fname);
+          showToast(`${fname} をダウンロードしました`, "success");
+        });
+      },
+      async refresh() {
+        const scale = Number(document.getElementById("exportScale").value) || 4;
+        const bgColor = document.getElementById("exportBgType").value === "color" ? document.getElementById("exportBgColor").value : null;
+        const layout = document.getElementById("exportSheetLayout").value;
+        let res;
+        if (this.fmt === "png") res = await this.core.plugins.get("PngExportPlugin").export(scale, bgColor);
+        else if (this.fmt === "svg") res = this.core.plugins.get("SvgExportPlugin").export(scale, bgColor);
+        else if (this.fmt === "spritesheet") res = await this.core.plugins.get("SpriteSheetPlugin").export(scale, bgColor, layout);
+        else res = this.core.plugins.get("GifExportPlugin").export(scale, bgColor);
+
+        if (this.lastUrl) URL.revokeObjectURL(this.lastUrl);
+        this.lastRes = res; this.lastUrl = URL.createObjectURL(res.blob);
+        document.getElementById("exportPreviewImg").src = this.lastUrl;
+        document.getElementById("exportInfo").textContent = `${this.fmt.toUpperCase()} | ${res.w}×${res.h} px | ${(res.blob.size / 1024).toFixed(1)} KB`;
+      }
+    };
+
+    /* ==========================================================================
+       BOOTSTRAP: MOUNT ICONS & INITIALIZE MICROKERNEL
+       ========================================================================== */
+    function mountIcons() {
+      document.getElementById("brandLogo").innerHTML = ICONS.logo;
+      document.getElementById("btnUndo").innerHTML = ICONS.undo;
+      document.getElementById("btnRedo").innerHTML = ICONS.redo;
+      document.getElementById("btnNewProject").innerHTML = `${ICONS.fileNew} 新規`;
+      document.getElementById("btnLoadJson").innerHTML = `${ICONS.upload} 読込`;
+      document.getElementById("btnSaveJson").innerHTML = `${ICONS.save} 保存`;
+      document.getElementById("btnToggleInspector").innerHTML = ICONS.inspector;
+      document.getElementById("btnToggleTimeline").innerHTML = `${ICONS.timeline} タイムライン`;
+      document.getElementById("btnThemeToggle").innerHTML = ICONS.sun;
+      document.getElementById("btnOpenExport").innerHTML = `${ICONS.download} 書き出し`;
+
+      document.getElementById("btnToggleParts").innerHTML = ICONS.parts;
+      document.querySelector('[data-tool="pen"]').innerHTML = ICONS.pen;
+      document.querySelector('[data-tool="eraser"]').innerHTML = ICONS.eraser;
+      document.querySelector('[data-tool="fill"]').innerHTML = ICONS.fill;
+      document.querySelector('[data-tool="eyedropper"]').innerHTML = ICONS.eyedropper;
+      document.querySelector('[data-tool="line"]').innerHTML = ICONS.line;
+      document.querySelector('[data-tool="rect"]').innerHTML = ICONS.rect;
+      document.querySelector('[data-tool="rectFill"]').innerHTML = ICONS.rectFill;
+      document.querySelector('[data-tool="pan"]').innerHTML = ICONS.pan;
+      document.getElementById("btnMirrorX").innerHTML = ICONS.mirror;
+      document.getElementById("btnFlipH").innerHTML = ICONS.flipH;
+      document.getElementById("btnShiftUp").innerHTML = ICONS.up;
+      document.getElementById("btnShiftDown").innerHTML = ICONS.down;
+      document.getElementById("btnShiftLeft").innerHTML = ICONS.left;
+      document.getElementById("btnShiftRight").innerHTML = ICONS.right;
+
+      document.getElementById("btnZoomOut").innerHTML = ICONS.zoomOut;
+      document.getElementById("btnZoomIn").innerHTML = ICONS.zoomIn;
+      document.getElementById("btnToggleGrid").innerHTML = ICONS.grid;
+      document.getElementById("btnToggleOnion").innerHTML = ICONS.onion;
+
+      document.getElementById("btnLayerAdd").innerHTML = ICONS.plus;
+      document.getElementById("btnLayerDup").innerHTML = ICONS.copy;
+      document.getElementById("btnLayerUp").innerHTML = ICONS.up;
+      document.getElementById("btnLayerDown").innerHTML = ICONS.down;
+      document.getElementById("btnLayerMerge").innerHTML = ICONS.merge;
+      document.getElementById("btnLayerClear").innerHTML = ICONS.clear;
+      document.getElementById("btnLayerDel").innerHTML = ICONS.trash;
+
+      document.getElementById("btnFrameAdd").innerHTML = `${ICONS.plus} 追加`;
+      document.getElementById("btnFrameDup").innerHTML = `${ICONS.copy} 複製`;
+      document.getElementById("btnFrameDel").innerHTML = `${ICONS.trash} 削除`;
+      document.getElementById("btnResetStillDock").innerHTML = `${ICONS.still} 静止画に戻す`;
+      document.getElementById("btnResetStillBar").innerHTML = `${ICONS.still} 静止画化`;
+      document.getElementById("btnHideTimeline").innerHTML = ICONS.close;
+      document.getElementById("btnCloseExport").innerHTML = ICONS.close;
+    }
+
+    mountIcons();
+
+    const core = { bus: new EventBus(), layers: null, state: null, canvas: null, storage: null, plugins: null };
+    core.layers = new LayerManager(core);
+    core.state = new StateManager(core);
+    core.canvas = new CanvasEngine(core);
+    core.storage = new StorageManager(core);
+    core.plugins = new PluginRegistry(core);
+
+    core.plugins
+      .register(CharacterPlugin).register(PartsPlugin).register(PixelEditorPlugin)
+      .register(ColorPlugin).register(LayerPlugin).register(AnimationPlugin)
+      .register(TimelinePlugin).register(PngExportPlugin).register(SvgExportPlugin)
+      .register(SpriteSheetPlugin).register(GifExportPlugin).register(JsonExportPlugin)
+      .initAll();
+
+    document.getElementById("projectTitle").addEventListener("change", (e) => {
+      core.state.project.name = e.target.value.trim() || "PIXELIA";
+      core.storage.scheduleSave();
+    });
+    document.getElementById("btnNewProject").addEventListener("click", () => {
+      core.plugins.get("AnimationPlugin").stop();
+      core.state.pushHistory();
+      core.state.project = core.state.createEmptyProject();
+      CharacterPlugin.applyPreset(PRESETS[0], true);
+      core.bus.emit("state:restored");
+      showToast("新規プロジェクトを作成しました（Ctrl+Zで元に戻せます）", "success");
+    });
+    document.getElementById("btnUndo").addEventListener("click", () => core.state.undo());
+    document.getElementById("btnRedo").addEventListener("click", () => core.state.redo());
+    document.getElementById("btnZoomIn").addEventListener("click", () => core.canvas.setZoom(1.25));
+    document.getElementById("btnZoomOut").addEventListener("click", () => core.canvas.setZoom(0.8));
+    document.getElementById("btnZoomReset").addEventListener("click", () => core.canvas.resetView());
+    document.getElementById("btnToggleGrid").addEventListener("click", (e) => {
+      core.state.ui.showGrid = !core.state.ui.showGrid;
+      e.currentTarget.classList.toggle("active", core.state.ui.showGrid);
+      core.canvas.render();
+    });
+    document.getElementById("btnToggleOnion").addEventListener("click", (e) => {
+      core.state.ui.onionSkin = !core.state.ui.onionSkin;
+      e.currentTarget.classList.toggle("active", core.state.ui.onionSkin);
+      core.canvas.render();
+    });
+    document.getElementById("btnToggleInspector").addEventListener("click", (e) => {
+      core.state.ui.inspectorVisible = !core.state.ui.inspectorVisible;
+      document.getElementById("rightDock").classList.toggle("collapsed", !core.state.ui.inspectorVisible);
+      e.currentTarget.classList.toggle("active", core.state.ui.inspectorVisible);
+      setTimeout(() => core.canvas.resizeViewport(), 180);
+    });
+    document.getElementById("btnThemeToggle").addEventListener("click", (e) => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      e.currentTarget.innerHTML = next === "dark" ? ICONS.sun : ICONS.moon;
+      core.canvas.render();
+    });
+
+    core.bus.on("render:all", () => { core.canvas.render(); core.storage.scheduleSave(); });
+    core.bus.on("state:restored", () => core.bus.emit("render:all"));
+    core.bus.on("history:changed", () => {
+      document.getElementById("btnUndo").disabled = core.state.undoStack.length === 0;
+      document.getElementById("btnRedo").disabled = core.state.redoStack.length === 0;
+    });
+
+    if (!core.storage.load()) {
+      CharacterPlugin.applyPreset(PRESETS[0], true);
+      core.state.undoStack = [];
+    } else {
+      core.bus.emit("state:restored");
+    }
+    core.bus.emit("history:changed");
+
+    requestAnimationFrame(() => core.canvas.resizeViewport(true));
+    window.PIXELIA = core;
+  })();
+  </script>
+</body>
+</html>
+```
